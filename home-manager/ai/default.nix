@@ -11,6 +11,7 @@
     ./microsoft-365.nix
     ./opencode.nix
     ./openrig.nix
+    ./openrig-desk.nix
     ./paperclip.nix
     ./pi.nix
     # ./ralph.nix

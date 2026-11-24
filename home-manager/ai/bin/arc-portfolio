@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# One read-only snapshot of every task checkout and every Herdr agent: which
+# ticket each worktree carries, whether an agent is working in it, and what
+# local Git work it holds. The desk rig's lead (openrig-desk.nix) sweeps with
+# it; it is just as usable by hand.
+#
+# Checkouts are the git worktrees two levels under ARC_PORTFOLIO_ROOT
+# (default ~/source/worktrees/<repo>/<branch>, herdr's worktrees.directory).
+# Agent state comes from the running Herdr server; with no server, every
+# checkout reads "no-agent" and a warning goes to stderr. Nothing is fetched:
+# "ahead" counts commits past the last-fetched origin default branch.
+#
+# Pull requests come from GitHub, one `gh pr list` per repository for the
+# person's own PRs. The token lives in ~/source/.envrc, so gh runs under
+# `direnv exec` in one of that repository's checkouts. Without GitHub, the PR
+# column reads "-" and a warning goes to stderr.
+set -euo pipefail
+
+usage() {
+  cat >&2 <<'EOF'
+usage: arc-portfolio            table: one row per checkout, then agents outside them
+       arc-portfolio --json     the same rows as JSON, with each agent's pane target
+EOF
+  exit 2
+}
+
+format=table
+case "${1:-}" in
+"") ;;
+--json) format=json ;;
+*) usage ;;
+esac
+
+root="${ARC_PORTFOLIO_ROOT:-$HOME/source/worktrees}"
+
+if ! agents="$(herdr agent list 2>/dev/null | jq -c '.result.agents // []')"; then
+  echo "arc-portfolio: Herdr is not answering; agent columns are empty" >&2
+  agents='[]'
+fi
+
+# The person's PRs in every repository that has a checkout, each tagged with
+# that repository's folder name under $root.
+pull_requests() {
+  local repo_dir dir url slug
+  for repo_dir in "$root"/*/; do
+    for dir in "$repo_dir"*/; do
+      [ -e "$dir/.git" ] && break
+    done
+    [ -e "$dir/.git" ] || continue
+    url="$(git -C "$dir" remote get-url origin 2>/dev/null)" || continue
+    # Only GitHub remotes; Bitbucket checkouts show no PR.
+    case "$url" in *github.com[:/]*) ;; *) continue ;; esac
+    slug="$(sed -E 's#^.*github\.com[:/]##; s#\.git$##' <<<"$url")"
+    if ! timeout 30 direnv exec "$dir" gh pr list --repo "$slug" --author @me \
+      --state all --limit 200 --json headRefName,state,number,url 2>/dev/null |
+      jq -c --arg repo "$(basename "$repo_dir")" '.[] | . + {repo: $repo}'; then
+      echo "arc-portfolio: no PRs from GitHub for $slug" >&2
+    fi
+  done
+}
+
+prs="$(pull_requests | jq -sc .)"
+
+# One JSON object per checkout. --no-optional-locks keeps `status` from
+# writing the index, so a read-only sandbox can run this too.
+checkouts() {
+  local dir branch base ahead dirty last
+  for dir in "$root"/*/*; do
+    [ -e "$dir/.git" ] || continue
+    branch="$(git -C "$dir" branch --show-current 2>/dev/null || true)"
+    base="$(git -C "$dir" rev-parse --abbrev-ref origin/HEAD 2>/dev/null || echo origin/main)"
+    ahead="$(git -C "$dir" rev-list --count "$base..HEAD" 2>/dev/null || echo "?")"
+    dirty="$(git -C "$dir" --no-optional-locks status --porcelain 2>/dev/null | wc -l)"
+    last="$(git -C "$dir" log -1 --format=%cr 2>/dev/null || echo "?")"
+    jq -nc \
+      --arg path "$dir" \
+      --arg repo "$(basename "$(dirname "$dir")")" \
+      --arg branch "$branch" \
+      --arg ahead "$ahead" \
+      --argjson dirty "$dirty" \
+      --arg last "$last" \
+      '{path: $path, repo: $repo, branch: $branch,
+        key: ($branch | (capture("(?<k>[A-Z][A-Z0-9]+-[0-9]+)").k // null)),
+        ahead: $ahead, dirty: $dirty, last_commit: $last}'
+  done
+}
+
+# Attach each agent to the checkout its working directory is inside. The
+# checkout's state is its most urgent agent's: blocked, working, done, idle.
+report="$(checkouts | jq -sc --argjson agents "$agents" --argjson prs "$prs" '
+  def inside($p): . == $p or startswith($p + "/");
+  def rank: {blocked: 0, working: 1, done: 2, idle: 3}[.] // 4;
+  def brief: {pane: .pane_id, name: (.name // null), status: .agent_status,
+              title: .terminal_title_stripped, cwd: .cwd};
+  . as $checkouts
+  | {checkouts: [$checkouts[] | . as $c
+      | ([$agents[] | select(.cwd | inside($c.path)) | brief]) as $mine
+      | (first($prs[] | select(.repo == $c.repo and .headRefName == $c.branch)
+               | {number, state, url}) // null) as $pr
+      | $c + {agents: $mine, pr: $pr,
+              state: ([$mine[].status] | sort_by(rank) | first // "no-agent")}],
+     elsewhere: [$agents[]
+      | select(. as $a | all($checkouts[]; .path as $p | ($a.cwd | inside($p)) | not))
+      | brief]}
+')"
+
+if [ "$format" = json ]; then
+  jq . <<<"$report"
+  exit 0
+fi
+
+{
+  printf 'KEY\tSTATE\tAGENTS\tPR\tDIRTY\tAHEAD\tLAST COMMIT\tREPO/BRANCH\n'
+  jq -r 'def rank: {blocked: 0, working: 1, done: 2, idle: 3}[.] // 4;
+  .checkouts | sort_by((.state | rank), .key)[]
+    | [(.key // "-"), .state, (.agents | length),
+       (if .pr then "#\(.pr.number)_\(.pr.state | ascii_downcase)" else "-" end),
+       .dirty, .ahead,
+       (.last_commit | gsub(" "; "_")), "\(.repo)/\(.branch)"] | @tsv' <<<"$report"
+} | column -t -s $'\t'
+
+if [ "$(jq '.elsewhere | length' <<<"$report")" -gt 0 ]; then
+  printf '\nAgents outside task checkouts:\n'
+  {
+    printf 'PANE\tSTATE\tCWD\tTITLE\n'
+    jq -r '.elsewhere[] | [.pane, .status, .cwd, .title] | @tsv' <<<"$report"
+  } | column -t -s $'\t'
+fi
