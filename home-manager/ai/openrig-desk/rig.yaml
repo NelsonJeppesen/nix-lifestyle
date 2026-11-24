@@ -34,6 +34,11 @@ pods:
             - "Bash(git -C * status *)"
             - "Bash(git -C * log *)"
             - "Bash(git -C * diff *)"
+            # Jira reads for the sweep (Atlassian MCP from the hm plugin).
+            - "mcp__plugin_hm_atlassian__searchJiraIssuesUsingJql"
+            - "mcp__plugin_hm_atlassian__getJiraIssue"
+            - "mcp__plugin_hm_atlassian__getAccessibleAtlassianResources"
+            - "mcp__plugin_hm_atlassian__atlassianUserInfo"
           deny:
             - "Bash(herdr-arc close *)"
             - "Bash(herdr-arc finish *)"
