@@ -2,8 +2,25 @@
 # beside the Herdr TUI (herdr.nix). The two keep separate servers and state
 # (~/.config/herdr for the TUI; ~/.config/herdr-app and ~/.config/herdr-core
 # here), so Spaces and agents in one do not appear in the other.
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
+  # The herdr-plus ARC quick actions, for herdr-app; see ./bin/herdr-arc-menu.
+  arcMenu = pkgs.writeShellApplication {
+    name = "herdr-arc-menu";
+    runtimeInputs = [
+      (pkgs.callPackage ./bin/herdr-arc.nix { hmConfig = config; })
+      pkgs.herdr-desktop
+      pkgs.fzf
+      pkgs.jq
+    ];
+    text = builtins.readFile ./bin/herdr-arc-menu;
+  };
+
   # A new tab at the focused terminal's folder, optionally running an agent;
   # the TUI's launcher keys do the same through herdr-new-tab.
   # Nix strings have no \u escapes; JSON decodes the control characters.
@@ -54,6 +71,15 @@ let
       "ctrl-shift-x" = newTab [ "codex" ];
       "ctrl-shift-p" = newTab [ "pi" ];
       "ctrl-shift-s" = newTab [ ];
+
+      # ARC, as in the TUI: ctrl-shift-e the herdr-plus ARC actions (new
+      # ticket, my open ticket, open, close), ctrl-shift-w close this Space's
+      # worktree + ticket (else pick one).
+      "ctrl-shift-e" = newTab [ (lib.getExe arcMenu) ];
+      "ctrl-shift-w" = newTab [
+        (lib.getExe arcMenu)
+        "close"
+      ];
 
       # herdr-app actions whose default chord the TUI uses above.
       "ctrl-shift-space" = "app.palette"; # default ctrl-shift-p
@@ -142,6 +168,7 @@ in
     # release; OpenRig's daemon needs it on PATH to open Rig views there
     # (`desk app`).
     pkgs.herdr-core
+    arcMenu
   ];
 
   # herdr-app reloads keys.json live. force: herdr-app wrote its own copy on

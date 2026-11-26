@@ -2,6 +2,7 @@
 # hmConfig is the Home Manager config: the Claude Code and mise packages and
 # the Atlassian MCP URL come from the modules that own them. systemd and
 # util-linux carry systemd-cat and setsid for the detached `new` and logging.
+# herdr-desktop and libnotify serve its herdr-app mode (herdr-app.nix).
 {
   hmConfig,
   writeShellApplication,
@@ -12,7 +13,9 @@
   gnugrep,
   gnused,
   herdr,
+  herdr-desktop,
   jq,
+  libnotify,
   systemd,
   util-linux,
 }:
@@ -28,7 +31,9 @@ writeShellApplication {
     gnugrep
     gnused
     herdr
+    herdr-desktop
     jq
+    libnotify
     systemd
     util-linux
   ];

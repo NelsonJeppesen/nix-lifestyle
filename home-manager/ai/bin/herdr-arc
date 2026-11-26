@@ -29,6 +29,23 @@ EOF
   exit 2
 }
 
+# Which Herdr holds the Spaces: the TUI (`herdr`) or herdr-app (`herdr-app`, on
+# herdr-core; herdr-app.nix). HERDR_ARC_UI=tui|app picks one; otherwise the
+# terminal this runs in decides (TUI panes set HERDR_PANE_ID, herdr-core
+# terminals HC_SCOPE), and outside both it is the TUI. The detached `new`
+# inherits the choice through the environment.
+ui="${HERDR_ARC_UI:-}"
+if [ -z "$ui" ]; then
+  if [ -n "${HERDR_PANE_ID:-}" ]; then
+    ui=tui
+  elif [ -n "${HC_SCOPE:-}" ]; then
+    ui=app
+  else
+    ui=tui
+  fi
+fi
+export HERDR_ARC_UI=$ui
+
 # Agent started in a new Space; override with HERDR_ARC_AGENT.
 agent="${HERDR_ARC_AGENT:-claude}"
 site=alchemer.atlassian.net
@@ -65,8 +82,13 @@ notify_on_failure() {
   fi
 }
 
+# herdr-app has no notification command, so it goes to the desktop.
 notify() {
-  herdr notification show "$1" --body "$2" --sound request >/dev/null || true
+  if [ "$ui" = app ]; then
+    notify-send --app-name herdr-arc "$1" "$2" || true
+  else
+    herdr notification show "$1" --body "$2" --sound request >/dev/null || true
+  fi
 }
 
 # Mirror a pane-facing run into the journal so its output outlives the pane.
@@ -133,15 +155,42 @@ fetch_main() {
   fetch_pid=$!
 }
 
-# One JSON object per live worktree herdr knows for the repo.
+# One JSON object per live worktree of the repo: path, branch, and the Space
+# showing it (open_workspace_id). herdr-app has no worktree API, so there Git
+# lists the worktrees and a Space shows one when its folder is that path.
 worktrees() {
-  herdr worktree list --cwd "$repo" |
-    jq -c '.result.worktrees[] | select(.is_prunable | not)'
+  if [ "$ui" = app ]; then
+    git -C "$repo" worktree list --porcelain |
+      awk '/^worktree /{p=substr($0,10); b=""; x=0}
+           /^branch /{b=substr($0,19)}
+           /^prunable/{x=1}
+           /^$/{if (p != "" && !x) print p "\t" b; p=""}
+           END{if (p != "" && !x) print p "\t" b}' |
+      jq -Rc --argjson spaces "$(herdr-app ls | jq -c '[.spaces[] | {id, folder}]')" '
+        split("\t") as [$p, $b]
+        | {path: $p, branch: $b,
+           open_workspace_id: (first($spaces[] | select(.folder == $p) | .id) // null)}'
+  else
+    herdr worktree list --cwd "$repo" |
+      jq -c '.result.worktrees[] | select(.is_prunable | not)'
+  fi
 }
 
 # The Space with focus; a popup overlays it without taking focus.
 focused_space() {
-  herdr workspace list | jq -r '.result.workspaces[] | select(.focused) | .workspace_id'
+  if [ "$ui" = app ]; then
+    herdr-app status | jq -r '.space // empty'
+  else
+    herdr workspace list | jq -r '.result.workspaces[] | select(.focused) | .workspace_id'
+  fi
+}
+
+close_space() {
+  if [ "$ui" = app ]; then
+    herdr-app "do" space.close --id "$1" --confirmed true >/dev/null
+  else
+    herdr workspace close "$1"
+  fi
 }
 
 # Make a checkout behave like the main one: copy ignored local files, populate
@@ -174,6 +223,10 @@ prepare() {
 # a new one gets an agent, handed PROMPT as its first message when given.
 open_space() {
   local path=$1 branch=$2 prompt=${3:-} result pane name suffix
+  if [ "$ui" = app ]; then
+    open_app_space "$@"
+    return
+  fi
   result="$(herdr worktree open --cwd "$repo" --path "$path" --label "$branch" "$focus")"
   if jq -e '.result.already_open' <<<"$result" >/dev/null; then
     return
@@ -188,6 +241,25 @@ open_space() {
   herdr agent start "$name" --kind "$agent" --pane "$pane"
   if [ -n "$prompt" ]; then
     herdr agent prompt "$name" "$prompt"
+  fi
+}
+
+# herdr-app: a Space named BRANCH in PATH running the agent, with PROMPT as
+# its first message. herdr-app shows every new Space, so the detached `new`
+# puts the previously shown one back rather than taking the screen mid-task.
+open_app_space() {
+  local path=$1 branch=$2 prompt=${3:-} existing previous
+  local args=(--name "$branch" --folder "$path" --argv "$(jq -cn --arg a "$agent" '[$a]')")
+  existing="$(herdr-app ls | jq -r --arg p "$path" 'first(.spaces[] | select(.folder == $p) | .id) // empty')"
+  if [ -n "$existing" ]; then
+    [ -n "$detached" ] || herdr-app "do" space.select --id "$existing" >/dev/null
+    return
+  fi
+  previous="$(focused_space)"
+  [ -z "$prompt" ] || args+=(--task "$prompt")
+  herdr-app "do" space.new "${args[@]}" >/dev/null
+  if [ -n "$detached" ] && [ -n "$previous" ]; then
+    herdr-app "do" space.select --id "$previous" >/dev/null || true
   fi
 }
 
@@ -449,7 +521,7 @@ cmd_close() {
   if [ -n "$key" ]; then
     if ! finish_ticket "$key"; then
       printf 'Local checkout removed. Retry Jira only: herdr-arc finish %q %q\n' "$repo" "$key" >&2
-      [ -z "$space" ] || printf 'After recovery, close the remaining Space: herdr workspace close %q\n' "$space" >&2
+      [ -z "$space" ] || printf 'After recovery, close the remaining Space (%s)\n' "$space" >&2
       return 1
     fi
   fi
@@ -458,7 +530,7 @@ cmd_close() {
   # then, so neither that status nor the failure hold applies.
   if [ -n "$space" ]; then
     trap - EXIT
-    herdr workspace close "$space" || true
+    close_space "$space" || true
   fi
 }
 
