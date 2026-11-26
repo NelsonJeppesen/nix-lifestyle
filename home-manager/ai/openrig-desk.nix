@@ -1,5 +1,5 @@
 # The "desk" OpenRig team: a lead above Herdr that tracks every Jira task
-# worktree and its agent, plus a Codex reviewer. Nothing starts at login;
+# worktree and its agent, plus a Claude Code reviewer. Nothing starts at login;
 # `desk up` launches or resumes the rig and `desk` alone prints the snapshot.
 {
   config,

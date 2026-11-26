@@ -3,7 +3,7 @@ version: "1.0"
 description: Desk reviewer — reads one task worktree's change against its ticket goal and returns a verdict
 
 defaults:
-  runtime: codex
+  runtime: claude-code
 
 # openrig-desk.nix replaces the placeholder with OpenRig's shared pool in the
 # pinned package, so skills and plugins match the installed CLI.
@@ -17,7 +17,7 @@ profiles:
       guidance: []
       subagents: []
       plugins: [shared:openrig-core]
-      runtime_resources: [shared:codex-default-config]
+      runtime_resources: [shared:claude-default-settings, shared:claude-activity-hooks]
 
 resources:
   guidance:

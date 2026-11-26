@@ -3,8 +3,9 @@ name: desk
 summary: >
   The layer above Herdr. A Claude Code lead keeps the whole set of Jira task
   worktrees and their Herdr agents in view, routes the person's attention to what
-  needs a decision, and drives only the tickets the person hands it. A Codex
-  reviewer checks a delegated ticket's worktree before the lead reports it ready.
+  needs a decision, and drives only the tickets the person hands it. A second
+  Claude Code seat, the reviewer, checks a delegated ticket's worktree before
+  the lead reports it ready.
 
 culture_file: CULTURE.md
 
@@ -51,9 +52,23 @@ pods:
               applies_on: [fresh_start]
       - id: review
         agent_ref: "local:agents/review"
-        runtime: codex
+        runtime: claude-code
         profile: default
         cwd: "."
+        # The reviewer reads worktrees and runs read-only checks; it never
+        # edits, commits or pushes.
+        claude_permissions:
+          allow:
+            - "Bash(git --no-optional-locks -C * status *)"
+            - "Bash(git --no-optional-locks -C * diff *)"
+            - "Bash(git --no-optional-locks -C * log *)"
+            - "Bash(git --no-optional-locks -C * show *)"
+          deny:
+            - "Edit"
+            - "Write"
+            - "NotebookEdit"
+            - "Bash(git * commit *)"
+            - "Bash(git * push *)"
     edges:
       - kind: delegates_to
         from: lead
