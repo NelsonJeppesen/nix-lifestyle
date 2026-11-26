@@ -47,22 +47,31 @@ let
           # two-seat kernel would only spend memory and tokens.
           mkdir -p ${workDir}
           "$rig" ps --json >/dev/null 2>&1 || "$rig" daemon start --no-kernel
-          if "$rig" ps --json --fields rigName |
-            jq -e 'any(.entries[]; .rigName == "desk")' >/dev/null; then
-            "$rig" up desk --existing
-          else
-            "$rig" up ${specDir}/rig.yaml --cwd ${workDir}
-          fi
+          # A running rig only needs its view: restoring one with live
+          # sessions is refused (HTTP 409).
+          status="$("$rig" ps --json --fields rigName,status |
+            jq -r 'first(.entries[] | select(.rigName == "desk") | .status) // "absent"')"
+          case "$status" in
+            running) ;;
+            absent) "$rig" up ${specDir}/rig.yaml --cwd ${workDir} ;;
+            *) "$rig" up desk --existing ;;
+          esac
           exec "$rig" terminal open desk --provider herdr
           ;;
         open) exec "$rig" terminal open desk --provider herdr ;;
         down) exec "$rig" down desk ;;
+        # Seats reread their recorded permission rules only at launch.
+        restart)
+          "$rig" down desk
+          exec "$0" up
+          ;;
         *)
           cat >&2 <<'EOF'
       usage: desk          snapshot of task worktrees and Herdr agents
              desk up       start or resume the desk rig and show it in Herdr
              desk open     show the running rig in a new Herdr Space
              desk down     stop the rig's seats (conversations are kept)
+             desk restart  down, then up: applies changed seat permissions
       EOF
           exit 2
           ;;
