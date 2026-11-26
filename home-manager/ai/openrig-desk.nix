@@ -59,6 +59,8 @@ let
           exec "$rig" terminal open desk --provider herdr
           ;;
         open) exec "$rig" terminal open desk --provider herdr ;;
+        # Run from a terminal inside the herdr-app window (herdr-app.nix).
+        app) exec "$rig" terminal open desk --provider herdr-app ;;
         down) exec "$rig" down desk ;;
         # Seats reread their recorded permission rules only at launch.
         restart)
@@ -70,6 +72,7 @@ let
       usage: desk          snapshot of task worktrees and Herdr agents
              desk up       start or resume the desk rig and show it in Herdr
              desk open     show the running rig in a new Herdr Space
+             desk app      show it as a Rig view in herdr-app (run inside herdr-app)
              desk down     stop the rig's seats (conversations are kept)
              desk restart  down, then up: applies changed seat permissions
       EOF

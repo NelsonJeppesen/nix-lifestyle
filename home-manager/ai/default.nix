@@ -6,6 +6,7 @@
     ./codex.nix
     ./herdr.nix
     ./herdr-plus.nix
+    ./herdr-app.nix
     # ./herdr-projects.nix
     ./mcp.nix
     ./microsoft-365.nix
