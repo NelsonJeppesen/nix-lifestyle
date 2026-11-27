@@ -109,40 +109,6 @@
         "type": "github"
       }
     },
-    "herdr-plus": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1787896209,
-        "narHash": "sha256-2NnPlZSPBoZa22A02q/FQLm1a7+FH/tCzALZSpP5rkQ=",
-        "owner": "cloudmanic",
-        "repo": "herdr-plus",
-        "rev": "bfd69da7e1b7b51d9139ea68ceba12ef5d5e79f4",
-        "type": "github"
-      },
-      "original": {
-        "owner": "cloudmanic",
-        "ref": "v0.1.24",
-        "repo": "herdr-plus",
-        "type": "github"
-      }
-    },
-    "herdr-projects": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1790626619,
-        "narHash": "sha256-oaLKsPrD/jMZp1Vb4Yvftfw/PYCb5ozkNsJ2I8gDRMs=",
-        "owner": "eliasstravik",
-        "repo": "herdr-projects",
-        "rev": "edc7be676c728b17977450c8e92caacf620164e0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "eliasstravik",
-        "ref": "v0.2.33",
-        "repo": "herdr-projects",
-        "type": "github"
-      }
-    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -301,8 +267,6 @@
         "agent-deck": "agent-deck",
         "gitalias": "gitalias",
         "gnome-github-notifications-redux": "gnome-github-notifications-redux",
-        "herdr-plus": "herdr-plus",
-        "herdr-projects": "herdr-projects",
         "home-manager": "home-manager",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs",

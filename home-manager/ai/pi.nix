@@ -1,4 +1,4 @@
-# Configure Pi extensions, lazy MCP connections, and Herdr lifecycle integration.
+# Configure Pi extensions and lazy MCP connections.
 {
   config,
   lib,
@@ -62,8 +62,7 @@ in
   };
 
   home.file = {
-    # Version-matched CLI reference plus the shared tab/authentication policy.
-    ".pi/agent/skills/herdr/SKILL.md".source = "${pkgs.herdr}/share/skills/herdr/herdr/SKILL.md";
+    # The shared tab/authentication policy.
     ".pi/agent/AGENTS.md".source = ../doc/herdr-policy.md;
 
     # Pi discovers one directory deep under extensions.
@@ -108,10 +107,4 @@ in
     };
   };
 
-  # Keep the generated herdr extension matched to the installed herdr version.
-  home.activation.herdrPiIntegration = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
-    if ! $DRY_RUN_CMD ${lib.getExe pkgs.herdr} integration install pi; then
-      warnEcho "Herdr Pi integration failed; retry 'herdr integration install pi' and restart Pi."
-    fi
-  '';
 }

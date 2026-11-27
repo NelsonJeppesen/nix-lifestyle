@@ -9,12 +9,12 @@
       display-mode = 1; # Display clipboard text in the top bar
       history-size = 200; # Total items to keep in history
       move-item-first = true; # Move selected item to top of history
-      next-entry = [ ]; # Unbound: <Shift><Control> chords belong to herdr (herdr.nix)
+      next-entry = [ ]; # Unbound: <Shift><Control> chords belong to herdr-app (ai/herdr-app.nix)
       notify-on-copy = false;
       open-at-cursor = true;
       paste-button = false;
       paste-on-select = false;
-      prev-entry = [ ]; # Unbound: <Shift><Control> chords belong to herdr (herdr.nix)
+      prev-entry = [ ]; # Unbound: <Shift><Control> chords belong to herdr-app (ai/herdr-app.nix)
       preview-size = 45;
       private-mode-binding = [ ];
       show-clear-history-button = false;
@@ -24,7 +24,7 @@
       show-settings-button = false;
       show-tag-button = false;
       strip-text = true; # Strip formatting when pasting
-      toggle-menu = [ ]; # Unbound: <Shift><Control> chords belong to herdr (herdr.nix)
+      toggle-menu = [ ]; # Unbound: <Shift><Control> chords belong to herdr-app (ai/herdr-app.nix)
       topbar-preview-size = 9; # Characters shown in top bar preview
     };
   };

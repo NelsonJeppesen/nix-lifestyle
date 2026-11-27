@@ -1,7 +1,8 @@
-# Herdr 2: the herdr-app desktop window on the herdr-core backend, installed
-# beside the Herdr TUI (herdr.nix). The two keep separate servers and state
-# (~/.config/herdr for the TUI; ~/.config/herdr-app and ~/.config/herdr-core
-# here), so Spaces and agents in one do not appear in the other.
+# Herdr: the herdr-app desktop window on the herdr-core backend (`hc`), which
+# keeps terminals and agents alive when the window closes. Owns the keys, the
+# ARC worktree flow (herdr-arc, herdr-arc-menu), the task handoff template and
+# the herdr-app/hc agent skills. State lives in ~/.config/herdr-app and
+# ~/.config/herdr-core.
 {
   config,
   lib,
@@ -9,11 +10,14 @@
   ...
 }:
 let
-  # The herdr-plus ARC quick actions, for herdr-app; see ./bin/herdr-arc-menu.
+  # ARC worktrees, each in its own Space; see ./bin/herdr-arc.
+  herdrArc = pkgs.callPackage ./bin/herdr-arc.nix { hmConfig = config; };
+
+  # herdr-arc's actions as a picker; see ./bin/herdr-arc-menu.
   arcMenu = pkgs.writeShellApplication {
     name = "herdr-arc-menu";
     runtimeInputs = [
-      (pkgs.callPackage ./bin/herdr-arc.nix { hmConfig = config; })
+      herdrArc
       pkgs.herdr-desktop
       pkgs.fzf
       pkgs.jq
@@ -21,25 +25,60 @@ let
     text = builtins.readFile ./bin/herdr-arc-menu;
   };
 
-  # A new tab at the focused terminal's folder, optionally running an agent;
-  # the TUI's launcher keys do the same through herdr-new-tab.
+  # Agent Skills for driving the window and hc, printed by the pinned binaries
+  # with the frontmatter skill loaders need. Agents running inside herdr-app
+  # read them to open tabs, start helpers and wait on them.
+  skills = pkgs.runCommand "herdr-skills" { } ''
+    skill() {
+      mkdir -p $out/$1
+      printf -- '---\nname: %s\ndescription: "%s"\n---\n\n' "$1" "$2" >$out/$1/SKILL.md
+      "''${@:3}" >>$out/$1/SKILL.md
+    }
+    skill herdr-app \
+      "Drive the person's Herdr window (herdr-app): inspect, show or arrange Spaces, tabs and panes. Use inside herdr-app (HC_TERMINAL_ID set)." \
+      ${lib.getExe pkgs.herdr-desktop} --skill
+    skill hc \
+      "herdr-core's hc: run, read, message and wait on terminals and agents that stay alive, delegate to helper agents, run slow commands without blocking. Use inside herdr-app (HC_TERMINAL_ID set)." \
+      ${lib.getExe' pkgs.herdr-core "hc"} --skill
+  '';
+
+  # Each skill under every agent's user skill folder: Claude Code, Codex
+  # (~/.agents/skills) and OpenCode.
+  skillLinks = lib.listToAttrs (
+    lib.concatMap
+      (
+        dir:
+        map (name: lib.nameValuePair "${dir}/${name}/SKILL.md" { source = "${skills}/${name}/SKILL.md"; }) [
+          "herdr-app"
+          "hc"
+        ]
+      )
+      [
+        ".claude/skills"
+        ".agents/skills"
+        ".config/opencode/skills"
+      ]
+  );
+
   # Nix strings have no \u escapes; JSON decodes the control characters.
   json = builtins.fromJSON;
 
+  # A new tab at the focused terminal's folder, optionally running an agent.
   newTab = argv: {
     command = "tab.new";
     args = if argv == [ ] then { } else { inherit argv; };
   };
 
   # keys.json replaces herdr-app's defaults wholesale, so this is the full
-  # map: herdr-app's shipped keys, with the TUI's (herdr.nix [keys]) taking
-  # each chord they share. Shifted punctuation is bound under both spellings
-  # (`ctrl-shift-[` and `ctrl-shift-{`), as herdr-app's own defaults do.
+  # map: herdr-app's shipped keys, with the direct ctrl-shift chords below
+  # taking each chord they share. Shifted punctuation is bound under both
+  # spellings (`ctrl-shift-[` and `ctrl-shift-{`), as herdr-app's own
+  # defaults do.
   # Sections: `global`; `terminal` (a terminal has focus, wins over global);
   # `layout:<name>` while that layout shows.
   keys = {
     global = {
-      # Tabs and Spaces, as in the TUI.
+      # Tabs and Spaces.
       "ctrl-shift-left" = "tab.prev";
       "ctrl-shift-right" = "tab.next";
       "ctrl-shift-up" = "space.prev";
@@ -47,7 +86,7 @@ let
       "ctrl-shift-n" = "space.new";
       "ctrl-shift-t" = "tab.new";
 
-      # Agents, as in the TUI.
+      # Agents.
       "ctrl-shift-[" = "agent.prev";
       "ctrl-shift-{" = "agent.prev";
       "ctrl-shift-]" = "agent.next";
@@ -55,7 +94,7 @@ let
 
       "ctrl-shift-b" = "layout.toggle:sidebar";
 
-      # Panes, as in the TUI: vim-direction focus, split, close, zoom.
+      # Panes: vim-direction focus, split, close, zoom.
       "ctrl-shift-h" = "pane.go:left";
       "ctrl-shift-j" = "pane.go:down";
       "ctrl-shift-k" = "pane.go:up";
@@ -65,29 +104,28 @@ let
       "ctrl-shift-backspace" = "pane.close";
       "ctrl-shift-z" = "pane.zoom";
 
-      # Launchers, as in the TUI: a new tab at the focused terminal's folder.
+      # Launchers: a new tab at the focused terminal's folder.
       "ctrl-shift-y" = newTab [ "claude" ];
       "ctrl-shift-o" = newTab [ "opencode" ];
       "ctrl-shift-x" = newTab [ "codex" ];
-      "ctrl-shift-p" = newTab [ "pi" ];
       "ctrl-shift-s" = newTab [ ];
 
-      # ARC, as in the TUI: ctrl-shift-e the herdr-plus ARC actions (new
-      # ticket, my open ticket, open, close), ctrl-shift-w close this Space's
-      # worktree + ticket (else pick one).
+      # ARC: ctrl-shift-e the herdr-arc actions (new ticket, my open ticket,
+      # open, close), ctrl-shift-w close this Space's worktree + ticket (else
+      # pick one).
       "ctrl-shift-e" = newTab [ (lib.getExe arcMenu) ];
       "ctrl-shift-w" = newTab [
         (lib.getExe arcMenu)
         "close"
       ];
 
-      # herdr-app actions whose default chord the TUI uses above.
-      "ctrl-shift-space" = "app.palette"; # default ctrl-shift-p
-      "ctrl-shift-m" = "layout.switch"; # default ctrl-shift-l; Rig views (`desk app`)
+      # herdr-app actions whose default chord is taken above.
+      "ctrl-shift-m" = "layout.switch"; # default ctrl-shift-l
       "ctrl-shift-i" = "mod.open:picker"; # default ctrl-shift-k
       "ctrl-shift-delete" = "tab.close"; # default ctrl-shift-w
 
-      # herdr-app defaults with no TUI counterpart.
+      # herdr-app's other shipped keys.
+      "ctrl-shift-p" = "app.palette";
       "alt-1" = "space.select:1";
       "alt-2" = "space.select:2";
       "alt-3" = "space.select:3";
@@ -150,26 +188,26 @@ let
       "ctrl-insert" = "terminal.copy";
       "shift-insert" = "terminal.paste";
     };
-
-    # OpenRig's Rig views (`desk app`): move between the view's seat cells.
-    "layout:rig" = {
-      "alt-left" = "rig-strip.left";
-      "alt-right" = "rig-strip.right";
-      "alt-up" = "rig-strip.up";
-      "alt-down" = "rig-strip.down";
-    };
   };
 in
 {
   home.packages = [
     # Desktop window; launch "Herdr" from the GNOME app grid or `herdr-app`.
     pkgs.herdr-desktop
-    # `hc`: herdr-core's CLI. herdr-app embeds its own copy of the same
-    # release; OpenRig's daemon needs it on PATH to open Rig views there
-    # (`desk app`).
+    # `hc`: herdr-core's CLI, for agents and scripts. herdr-app embeds its
+    # own copy of the same release.
     pkgs.herdr-core
+    herdrArc # ARC worktree commands, including Jira-only recovery
     arcMenu
   ];
+
+  # `ws`: a new Space at ~/source.
+  programs.zsh.shellAliases.ws = "herdr-app do space.new --name source --folder ~/source";
+
+  home.file = skillLinks // {
+    # Copy into each worktree's private Git directory to record task ownership.
+    ".config/herdr-app/worktree-handoff.md".source = ./dotfiles/worktree-handoff.md;
+  };
 
   # herdr-app reloads keys.json live. force: herdr-app wrote its own copy on
   # first start, and Home Manager takes the path over.

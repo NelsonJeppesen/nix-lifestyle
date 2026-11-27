@@ -1,11 +1,10 @@
 # Home Manager Tooling Reference
 
-This is the practical reference for Git, pull requests, OpenCode, Pi,
-Herdr, Neovim, and the supporting shell tools. The current configuration is
+This is the practical reference for Git, pull requests, OpenCode, Herdr,
+Neovim, and the supporting shell tools. The current configuration is
 authoritative; Git and the changelog hold change history. Focused references:
 
 - `doc/neovim-cheatsheet.md`
-- `ai/dotfiles/herdr-usage.txt`
 - `doc/AGENTS.md`
 
 ## Quick Choice
@@ -20,13 +19,11 @@ authoritative; Git and the changelog hold change history. Focused references:
 | Open files changed from local `main` in Neovim | `vm` |
 | Resume the last OpenCode conversation | `oc` |
 | Pick a recent OpenCode conversation | `os` |
-| Start Pi or continue it | `p` / `pc` |
-| Open an agent or shell in a new Herdr tab | `Ctrl-Shift-y` Claude Code, `-o` OpenCode, `-x` Codex, `-p` Pi, `-s` shell |
-| Start DevOps work on an ARC ticket in its own worktree | `Ctrl-Shift-e`, then DevOps: New ARC ticket / Worktree for existing ARC / Open ARC branch |
+| Open an agent or shell in a new Herdr tab | `Ctrl-Shift-y` Claude Code, `-o` OpenCode, `-x` Codex, `-s` shell |
+| Start DevOps work on an ARC ticket in its own worktree | `Ctrl-Shift-e` in Herdr, then New ticket + worktree / Worktree for my open ticket / Open worktree |
 | Finish an ARC worktree: remove the checkout, mark the ticket Done | `Ctrl-Shift-w` in Herdr |
 | Watch every agent session from one dashboard | `Super-a` (Agent Deck window) or `ad` |
-| Split work across parallel agent threads | Separate Herdr Spaces/worktrees; optional Herdr Projects provides a coordinator |
-| Open a whole templated workspace, or run a quick action | `Ctrl-Shift-g` / `Ctrl-Shift-e` in Herdr (herdr-plus) |
+| Split work across parallel agent threads | Separate Herdr Spaces/worktrees; helpers through `hc run --bg` |
 | Navigate to a known project | `z NAME` or `cd ~NAME` |
 | Search source structurally | `ast-grep` |
 | Find which Nix package supplies a command | `nix-locate bin/COMMAND` |
@@ -104,8 +101,7 @@ OpenCode pre-allows external file access under `~/source/**` and `~/tmp/**`.
 This removes repetitive directory prompts; it is not permission to expose
 credentials, escalate privileges, or perform arbitrary destructive actions.
 
-There are no custom agent definitions in `ai/opencode.nix`. Pi is a separate
-coding agent.
+There are no custom agent definitions in `ai/opencode.nix`.
 
 ### MCP servers
 
@@ -132,204 +128,111 @@ Never store secrets, tokens, transient status, or large file contents.
 
 ## Pi
 
-Pi is installed alongside OpenCode for testing, not as a replacement.
-
-| Command | Action |
-| --- | --- |
-| `p` | Start Pi |
-| `pc` | Continue Pi |
-| `Ctrl-Shift-p` | Open Pi in a new Herdr tab at the active directory |
-
-Pi has a pinned, Nix-built MCP adapter and shares the Herdr skill with
-OpenCode. Its MCP servers start lazily and include Atlassian, GitHub,
-WorkIQ, Terraform, and persistent memory.
-
-Pi does not receive Kubernetes tools. Pi and OpenCode share
-the same persistent memory JSON file. Herdr reports Pi's
-blocked, working, and done states in the sidebar.
+Disabled: `ai/default.nix` leaves `pi.nix` commented out. Enable that import
+and rebuild to get `p` / `pc` and Pi's lazy MCP servers back.
 
 ## Herdr
 
-Herdr is the local terminal multiplexer around agents and interactive review
-tools. Its remote relay, tunnel, and mobile-relay provisioning are disabled.
-Kitty intentionally delegates tabs, panes, sessions, and most `Ctrl-Shift`
-bindings to Herdr.
+Herdr is the herdr-app desktop window (`Super-e`, or "Herdr" in the app grid).
+Its terminals run in herdr-core (`hc`), which keeps them and their agents alive
+when the window closes; reopening the window shows them again. Spaces hold task
+worktrees, tabs hold agents and shells. `ai/herdr-app.nix` owns all of it.
 
 ### Commands
 
 | Command | Action |
 | --- | --- |
-| `h` | Start or attach Herdr |
-| `ho` | Reinstall Herdr's OpenCode integration |
-| `ws` | Create a workspace rooted at `~/source` |
-| `hrf COMMAND...` | Run a command in a new focused tab |
-| `hrn COMMAND...` | Run a command in a new background tab |
+| `herdr-app` | Open or raise the window |
+| `herdr-app ls` / `status` | Spaces, tabs and terminals; what the window shows |
+| `hc ls` | Live terminals and agent states (idle, working, blocked) |
+| `hc attach T` | Take over a terminal from any shell; `Ctrl-\` detaches |
+| `ws` | New Space at `~/source` |
+| `hrf COMMAND...` | Run a command in a new tab at this folder |
+| `hrn COMMAND...` | Same, keeping the current tab in front |
 
-### Direct keys
+### Keys
+
+`keys.json` is generated, so change keys in `ai/herdr-app.nix`; herdr-app
+reloads it live. `Ctrl-?` shows the live keymap.
 
 | Key | Action |
 | --- | --- |
 | `Ctrl-Shift-Left/Right` | Previous/next tab |
-| `Ctrl-Shift-Up/Down` | Previous/next workspace |
-| `Ctrl-Shift-n` | New workspace |
+| `Ctrl-Shift-Up/Down` | Previous/next Space |
+| `Ctrl-Shift-n` / `t` | New Space / tab |
 | `Ctrl-Shift-[` / `]` | Previous/next agent |
 | `Ctrl-Shift-b` | Toggle sidebar |
-| `Ctrl-Shift-r` | Resize mode |
 | `Ctrl-Shift-h/j/k/l` | Focus pane left/down/up/right |
-| `Ctrl-Shift-Enter` | Split right |
-| `Ctrl-Shift-d` | Split down |
+| `Ctrl-Shift-Enter` / `d` | Split right / down |
 | `Ctrl-Shift-Backspace` | Close pane |
 | `Ctrl-Shift-z` | Zoom pane |
-| `Ctrl-Shift-,/.` | Previous/next pane |
-| `Ctrl-Shift-y` | Claude Code tab at active directory |
-| `Ctrl-Shift-o` | OpenCode tab at active directory |
-| `Ctrl-Shift-x` | Codex tab at active directory |
-| `Ctrl-Shift-p` | Pi tab at active directory |
-| `Ctrl-Shift-s` | Shell tab at active directory |
-| `Ctrl-Shift-a` | Herdr Projects popup, only with the optional module enabled |
-| `Ctrl-Shift-g` | herdr-plus workspace templates |
-| `Ctrl-Shift-e` | herdr-plus quick actions |
-| `Ctrl-Shift-w` | ARC: close worktree + ticket |
-| `F1` | Edit scrollback |
+| `Ctrl-Shift-y` / `o` / `x` / `s` | Claude Code / OpenCode / Codex / shell tab at the focused folder |
+| `Ctrl-Shift-e` | ARC actions (`herdr-arc-menu`) |
+| `Ctrl-Shift-w` | ARC: close this Space's worktree + ticket |
+| `Ctrl-Shift-p` | Command palette |
+| `Ctrl-Shift-m` | Switch layout |
+| `Ctrl-Shift-i` | Mod picker |
+| `Ctrl-Shift-Delete` | Close tab |
+| `Alt-1..9` / `Ctrl-1..9` | Jump to Space / tab |
+| `F2` / `Shift-F2` | Rename tab / Space |
 
-### Prefix keys
-
-The prefix is `Ctrl-b`; release it before pressing the action key.
-
-| Key | Action |
-| --- | --- |
-| `w` | Workspace picker |
-| `g` | Goto picker |
-| `e` | Edit scrollback |
-| `Shift-p` | Rename pane |
-| `Shift-t` | Rename tab |
-| `1..9` | Jump to tab |
-| `Shift-x` | Close tab |
-| `Shift-w` | Rename workspace |
-| `Shift-d` | Close workspace |
-| `Shift-g` | New worktree |
-| `s` | Settings |
-| `q` | Detach while processes continue |
-| `Shift-r` | Reload configuration |
-| `?` | Show the live keymap |
-
-Kitty reserves `Ctrl-Shift-c/v` for the clipboard and
-`Ctrl-Shift-=`, `Ctrl-Shift-+`, and `Ctrl-Shift--` for font size. New panes
-inherit the active directory but start new shells, so direnv evaluates once per
-pane.
+Terminals keep `Ctrl-Shift-c/v` for the clipboard and `Ctrl-Shift-f` for search.
 
 ### Rules for agents
 
-- Only control Herdr when `HERDR_ENV=1`.
-- Run interactive, authenticated, or long-lived commands in a named tab whose
-  label starts with `oc:`.
-- Do not fall back to a non-TTY shell for commands that may prompt.
-- Prefer tabs. Do not split panes unless a purpose-built workflow requires it.
-- Never send passwords, tokens, 2FA values, or device codes on the user's
-  behalf. Focus the tab and let the human complete authentication.
-- Re-read current tab and pane IDs; Herdr IDs can compact after closure.
-- Close temporary tabs after collecting their output, but leave active servers,
-  auth prompts, and user-facing TUIs open.
+`doc/herdr-policy.md` (in OpenCode's instructions) and the `herdr-app` and `hc`
+skills, installed for Claude Code, Codex and OpenCode, cover how agents drive
+Herdr: only inside it (`HC_TERMINAL_ID` set), visible tabs for anything
+interactive, `hc run --bg` and `hc wait` for helpers and slow commands, and never
+answering authentication or permission prompts for the user.
 
-### Herdr Projects (optional)
+### ARC worktrees
 
-`ai/default.nix` leaves `herdr-projects.nix` disabled. Its commands, hooks, and
-`Ctrl-Shift-a` binding require enabling that import and rebuilding first.
-The following describes its configured behavior when enabled.
+`Ctrl-Shift-e` opens `herdr-arc-menu` in a new tab; the tab closes when the
+action finishes. Every action is also a `herdr-arc` command for shells and
+scripts (`herdr-arc` with no arguments prints usage).
 
-The `herdr-projects` plugin puts one coordinator conversation in front of
-parallel worker threads. Each thread runs in its own pane on its own git
-worktree or folder, and every thread gets the project's shared instructions
-and memory. The sidebar groups threads by what needs you. A project is a folder
-under `~/.herdr-projects/<name>/`.
-
-| Command | Action |
-| --- | --- |
-| `Ctrl-Shift-a` | Projects popup: open, create, or review projects |
-| `herdr-projects new "NAME" --repo PATH` | Create a project for a repository |
-| `herdr-projects open SLUG` | Open a project and start its coordinator |
-| `herdr-projects doctor` | Check the setup |
-
-When enabled, Nix builds the plugin from the pinned `herdr-projects` flake input.
-Activation links it with `herdr plugin link` and runs
-`herdr-projects configure --hooks-only`. That adds the progress hooks to
-`~/.claude/settings.json` and `~/.codex/hooks.json` and links the
-`autoproject` skill. The rest of what `configure` normally writes (sidebar rows,
-tab-bar count, popup key) is declared in `ai/herdr.nix`, so:
-
-- Do not run `herdr-projects configure` without `--hooks-only`, or `update`. The
-  first refuses Home Manager's read-only `config.toml`, and the second cannot
-  rebuild a store path. To upgrade, bump the flake input.
-- `doctor` reports the sidebar as "not configured" because the plugin's journal
-  has no entry for that file. The rows are there; ignore that one line.
-- `herdr-projects unconfigure` removes the hooks and skill links. The next
-  switch adds them back.
-
-### herdr-plus
-
-`herdr-plus` adds two pickers. Projects builds a whole workspace, every tab,
-pane, and startup command, from a template. Quick Actions runs a one-off
-command in the directory you launched it from. Both are declared in
-`ai/herdr-plus.nix`, which writes them to
-`~/.config/herdr/plugins/config/cloudmanic.herdr-plus/`. Add a template or
-action there, not by hand in that directory.
-
-| Picker | Entries |
-| --- | --- |
-| Projects (`Ctrl-Shift-g`) | DevOps, DevOps: Terraform, nix-lifestyle |
-| Quick actions (`Ctrl-Shift-e`) | ARC: New ticket + worktree; Worktree for my open ticket; Open worktree; Close worktree + ticket |
-
-- **ARC: New ticket + worktree** asks for a title. A headless Claude
-  Code (Haiku, Atlassian MCP only, claude.ai login) files an ARC Task assigned
-  to you. Its key and the slugged title become the branch, e.g.
-  `ARC-4100-rotate-eks-node-amis`. The git fetch runs while the ticket is
-  being filed.
-- **ARC: Worktree for my open ticket** lets you select an open ticket
-  assigned to you. An existing branch opens without creating a duplicate checkout.
-- **ARC: Open worktree** lists ARC branches: open Spaces first, then
-  worktrees, local branches, and origin-only branches, newest first. Picking
-  one focuses its Space, reopens its worktree, or checks it out.
-- **ARC: Close worktree + ticket** (also `Ctrl-Shift-w`, a Herdr popup that
-  runs the same action with fzf as the picker) lists ARC checkouts. After you
-  confirm, it removes the checkout, deletes the branch if it is merged, marks
-  the ticket Done through Claude Code, and closes the Space. It refuses a
-  checkout with uncommitted changes. It asks again before deleting git-ignored
-  files (other than rebuildable caches such as `.terraform`) or the task's
-  `HANDOFF.md`, and before marking the ticket Done while the branch has
+- **New ticket + worktree** asks what needs doing and returns at once. In the
+  background a headless Claude Code (Haiku, Atlassian MCP only, claude.ai
+  login) files an ARC Task assigned to you; its key and a short topic become
+  the branch, e.g. `ARC-4100-rotate-eks-node-amis`, cut from a freshly
+  fetched `origin/main`. A Space named after the branch opens running Claude
+  Code with the ticket as its first message, then the Space you were in comes
+  back to the front. Desktop notifications report filing and readiness.
+- **Worktree for my open ticket** picks from your open ARC tickets. An existing
+  branch opens without creating a duplicate checkout.
+- **Open worktree** lists ARC branches: this Space, open Spaces, worktrees, local
+  branches, then origin-only branches, newest first. Picking one shows its
+  Space, reopens its worktree, or checks it out.
+- **Close worktree + ticket** (also `Ctrl-Shift-w`) closes this Space's branch,
+  else asks which. After you confirm it removes the checkout, deletes the branch
+  if merged, marks the ticket Done through Claude Code, and closes the Space. It
+  refuses a checkout with uncommitted changes, and asks again before deleting
+  git-ignored files (other than rebuildable caches such as `.terraform`) or the
+  task's `HANDOFF.md`, and before marking the ticket Done while the branch has
   commits on no remote.
 - If Jira fails after local checkout removal, run
   `herdr-arc finish ~/source/devops ARC-1234` to retry only the Jira transition.
-  It asks for confirmation and does not require recreating the checkout. Close
-  the remaining Space after completion; the failure message identifies it.
-  A new checkout requires a successful fetch, so a fetch failure must be fixed
-  before retrying creation. A ticket filed before that failure can be selected
-  through **ARC: Worktree for my open ticket**.
-- All Herdr worktrees, ARC or not, live in `~/source/worktrees/<repo>/`
-  (`worktrees.directory` in `ai/herdr.nix`).
-  A checkout's reviewed `.envrc` can use `source_up` to inherit its parent
-  environment under `~/source`. Select the AWS profile/region explicitly per
-  task; the shell pickers do not persist a shared global identity. direnv whitelists that root, so no `direnv allow` is
-  needed. Each new ARC checkout also gets `mise trust`, the `terraform` submodule (using the main
-  checkout's objects), and copies of `.envrc.local` and
-  `.claude/settings.local.json`. New Spaces start OpenCode; set
-  `HERDR_ARC_AGENT` in the Herdr server's environment to start something else.
-- Quick actions that need devops' environment (`bin/`, `KUBECONFIG`,
-  `AWS_CONFIG_FILE`) run through `direnv exec`, because the plugin inherits the
-  Herdr server's environment rather than the pane's.
-- The plugin's worktree auto-layouts are deliberately unused. They fire on
-  every `herdr worktree create`, including the ones Herdr Projects makes for its
-  threads, and would add tabs to those Spaces.
-- To upgrade, bump the `herdr-plus` flake input (and `vendorHash` if Go
-  dependencies changed). Activation relinks the plugin with `herdr plugin link`.
+  A new checkout requires a successful fetch; a ticket filed before a fetch
+  failure can be picked through **Worktree for my open ticket**.
+- Worktrees live in `~/source/worktrees/<repo>/`, which direnv whitelists, so a
+  reviewed `.envrc` with `source_up` inherits `~/source/.envrc` without
+  `direnv allow`. Each new checkout also gets `mise trust`, its submodules from
+  the main checkout's objects, and copies of `.envrc.local` and
+  `.claude/settings.local.json`. Set `HERDR_ARC_AGENT` to start something other
+  than Claude Code; `HERDR_ARC_REPO` points the menu at a repo other than
+  `~/source/devops`.
+- A Space matches a worktree by folder, so open each checkout in one Space
+  only. Logs: `journalctl -t herdr-arc -e`.
 
 ## Parallel worktrees without losing context
 
 Use one Git worktree and one Herdr Space per independently edited task. Keep
 agent, test, and shell tabs in that Space at the same checkout path. Give each
-Space the ticket/branch name, and use the workspace picker (`Ctrl-b`, then `w`)
-or `Ctrl-Shift-Up/Down` to resume work without switching branches in place.
-`Ctrl-b`, then `Shift-g` creates a generic worktree; `Ctrl-Shift-e` provides the
-ARC workflows described above.
+Space the ticket/branch name, and use `Ctrl-Shift-Up/Down`, `Alt-1..9` or
+**Open worktree** to resume work without switching branches in place.
+`Ctrl-Shift-e` provides the ARC workflows described above; for other repos,
+`git worktree add ~/source/worktrees/<repo>/<branch>` and `ws` or `Ctrl-Shift-n`.
 
 Before launching parallel work, record the task, branch, checkout path, owner,
 and acceptance command in the task description. Assign non-overlapping files
@@ -370,7 +273,7 @@ the Home Manager template):
 
 ```sh
 handoff="$(git rev-parse --git-path HANDOFF.md)"
-test -e "$handoff" || cp ~/.config/herdr/worktree-handoff.md "$handoff"
+test -e "$handoff" || cp ~/.config/herdr-app/worktree-handoff.md "$handoff"
 ```
 
 Before activation, copy `home-manager/ai/dotfiles/worktree-handoff.md` from this
@@ -389,60 +292,17 @@ checkouts isolate files, not credentials or execution privileges. See the
 [Git worktree manual](https://git-scm.com/docs/git-worktree) for shared state and
 worktree lifecycle details.
 
-## OpenRig
+## OpenRig and Paperclip
 
-OpenRig provides the `rig` CLI and terminal dashboard for teams of Claude Code
-and Codex agents. Run `rig` to open its interactive dashboard. The pinned npm
-release and SQLite native addon are built with Node 24 through Nix, and the
-commands include tmux in their runtime path.
-
-| Command | Purpose |
-| --- | --- |
-| `rig` | Open the terminal dashboard |
-| `rig doctor` | Check the local runtime and agent prerequisites |
-| `rig setup --dry-run` | Preview setup changes |
-| `rig daemon start --no-kernel` | Start the local daemon without booting kernel agents |
-| `rig daemon status` | Check daemon health |
-| `rig up <spec-or-library-name> --plan` | Preview a team launch |
-
-The daemon starts on demand. Paperclip also requires an explicit start.
-OpenRig stores local state in `~/.openrig/`. Use the dashboard to configure and
-launch teams. Review the setup preview before applying `rig setup`, which can
-change agent trust settings. Update the `openrig` flake input, dependency lock,
-and package hash to upgrade through Home Manager.
-
-## Paperclip
-
-Start Paperclip explicitly with `systemctl --user start paperclipai`, then open
-<http://127.0.0.1:3100> to create a company, add agents, and assign work.
-The dashboard listens on loopback and is not attached to the login target.
-Once started, it stays running until stopped or the user manager exits;
-lingering can keep an explicitly started service alive after logout.
-
-| Command | Purpose |
-| --- | --- |
-| `systemctl --user start paperclipai` | Start the dashboard when needed |
-| `systemctl --user stop paperclipai` | Stop it when finished |
-| `systemctl --user status paperclipai` | Check the service |
-| `journalctl --user -u paperclipai -f` | Follow server logs |
-| `systemctl --user restart paperclipai` | Restart the server |
-| `paperclipai doctor` | Check the instance configuration and database |
-
-The pinned release, Node 24, and PostgreSQL 18 come from Nix. Update the
-`paperclip` flake input, dependency lock, and package hash to upgrade. Home
-Manager owns the service and CLI; use `systemctl` to manage this service.
-Instance configuration, database, uploads, secrets, and automatic backups
-live under `~/.paperclip/instances/default/`. First startup generates the
-local configuration and secrets there. Agent CLI logins remain in their
-normal home directories; add the agents and their working directories in
-the dashboard.
+Disabled: `ai/default.nix` leaves `openrig.nix`, `openrig-desk.nix` and
+`paperclip.nix` commented out. Their packages and flake inputs stay pinned so
+enabling an import and rebuilding brings one back.
 
 ## Agent Deck
 
 Agent Deck is the alternative to Herdr for agent work: one dashboard of agent
 sessions, each running in its own tmux session. It gets its own Kitty window
-with class `agent-deck`, so run-or-raise keeps `Super-e` (Herdr) and `Super-a`
-(Agent Deck) apart.
+with class `agent-deck`, so run-or-raise on `Super-a` finds it.
 
 ### Commands
 
@@ -478,7 +338,7 @@ session waiting for input.
 - `config.toml` is a read-only Home Manager file, so the TUI settings panel
   (`S`) cannot save. Edit `ai/agent-deck.nix`.
 - Agents start through an interactive zsh (`launch_shell`), so they see the
-  same session variables and MCP tokens as a Herdr pane.
+  same session variables and MCP tokens as a Herdr terminal.
 - Telemetry is disabled and its consent prompt never appears.
 - The first TUI start asks before adding status hooks to
   `~/.claude/settings.json`. The hook runs the bare `agent-deck hook-handler`
@@ -637,13 +497,11 @@ policy. A lock does not keep a long-running job awake through suspend.
 | Git | `cli/git.nix` |
 | GitHub dashboard | `cli/gh-dash.nix` |
 | OpenCode and MCP servers | `ai/opencode.nix` |
-| Pi and its MCP adapter | `ai/pi.nix` |
-| Herdr | `ai/herdr.nix`, `ai/dotfiles/herdr-usage.txt`, `doc/herdr-policy.md`, bundled package skill |
-| Herdr Projects | `ai/herdr-projects.nix`, plugin rows and key in `ai/herdr.nix` |
-| herdr-plus | `ai/herdr-plus.nix`, `ai/bin/herdr-arc`, keys in `ai/herdr.nix` |
+| Pi and its MCP adapter (disabled) | `ai/pi.nix` |
+| Herdr | `ai/herdr-app.nix`, `ai/bin/herdr-arc`, `ai/bin/herdr-arc-menu`, `doc/herdr-policy.md` |
 | Agent Deck | `ai/agent-deck.nix`, `gnome/dotfiles/shortcuts.conf` |
-| Paperclip | `ai/paperclip.nix`, `ai/paperclip/package.nix`, `ai/paperclip/package-lock.json` |
-| OpenRig | `ai/openrig.nix`, `ai/openrig/package.nix`, `ai/openrig/package-lock.json` |
+| Paperclip (disabled) | `ai/paperclip.nix`, `ai/paperclip/package.nix`, `ai/paperclip/package-lock.json` |
+| OpenRig (disabled) | `ai/openrig.nix`, `ai/openrig-desk.nix`, `ai/openrig/package.nix`, `ai/openrig/package-lock.json` |
 | Neovim | `neovim/nvf.nix`, `doc/neovim-cheatsheet.md` |
 | zoxide and shell helpers | `cli/zoxide.nix`, `cli/zsh.nix`, `cli/dotfiles/zsh-named-dirs.zsh` |
 | bat | `cli/bat.nix` |

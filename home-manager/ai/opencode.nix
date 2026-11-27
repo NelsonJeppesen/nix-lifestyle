@@ -139,14 +139,14 @@ in
       - `fd` instead of `find` for filesystem discovery.
       - `bat --plain --paging=never` instead of `cat` for readable terminal
         output; do not invoke an interactive pager from the `bash` tool.
-      - `fzf` for interactive selection, only in a user-facing herdr tab.
+      - `fzf` for interactive selection, only in a user-facing Herdr tab.
       - `jq`/`jqp` for JSON; `yq`, `yj`, and `dasel` for structured data;
         `fastgron` when flattening JSON makes text search clearer.
       - `choose` instead of complex `cut` invocations.
       - `z` (Zoxide) for interactive directory jumps in a persistent shell;
         use explicit paths in scripts and tool calls.
       - `gh` for GitHub operations, `nh` for Nix/Home Manager workflows, and
-        `herdr` for terminal orchestration.
+        `hc`/`herdr-app` for terminal orchestration.
       - `hurl` for repeatable HTTP request tests; keep `curl` for ad hoc HTTP.
 
       Also available where relevant: `kubectl`, `k9s`, `kubectx`, `helm`,

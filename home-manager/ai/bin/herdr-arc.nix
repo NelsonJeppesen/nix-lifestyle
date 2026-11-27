@@ -1,8 +1,8 @@
-# Shared by herdr.nix (keybinding) and herdr-plus.nix (quick actions).
+# Used by herdr-app.nix (herdr-arc-menu and the package itself).
 # hmConfig is the Home Manager config: the Claude Code and mise packages and
 # the Atlassian MCP URL come from the modules that own them. systemd and
 # util-linux carry systemd-cat and setsid for the detached `new` and logging.
-# herdr-desktop and libnotify serve its herdr-app mode (herdr-app.nix).
+# herdr-desktop drives the Spaces; libnotify reports the detached `new`.
 {
   hmConfig,
   writeShellApplication,
@@ -12,7 +12,6 @@
   gawk,
   gnugrep,
   gnused,
-  herdr,
   herdr-desktop,
   jq,
   libnotify,
@@ -30,7 +29,6 @@ writeShellApplication {
     gawk
     gnugrep
     gnused
-    herdr
     herdr-desktop
     jq
     libnotify

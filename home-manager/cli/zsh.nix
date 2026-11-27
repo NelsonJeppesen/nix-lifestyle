@@ -89,7 +89,7 @@ in
     # direnv: automatically load/unload .envrc environment variables per directory
     direnv = {
       enable = true;
-      # Herdr worktrees (herdr.nix worktrees.directory): trust their .envrc
+      # Task worktrees (herdr-arc, ai/herdr-app.nix): trust their .envrc
       # without a per-checkout `direnv allow`.
       config.whitelist.prefix = [ "${config.home.homeDirectory}/source/worktrees" ];
     };
@@ -262,8 +262,6 @@ in
         vu = "open-git-files unstaged"; # Open unstaged and untracked files in Neovim
         vm = "open-git-files main"; # Open files changed relative to local main
 
-        ws = "herdr workspace create --cwd ~/source";
-
         # direnv
         da = "direnv allow"; # Quick allow for .envrc changes
 
@@ -323,41 +321,29 @@ in
           fi
         }
 
-        # Run commands in herdr tabs.
-        # _herdr_new_tab: create a tab and run "$@" in it.
+        # Run a command in a new herdr-app tab at this folder (ai/herdr-app.nix).
+        # hrf shows the new tab; hrn puts the current tab back in front.
         # $1 = "focus" | "no-focus"; remaining args = command to run.
         _herdr_new_tab() {
-          local focus_flag="$1"; shift
+          local focus="$1"; shift
           if (( $# == 0 )); then
             echo "usage: ''${funcstack[2]} COMMAND [ARGS...]" >&2
             return 1
           fi
-          if [[ "''${HERDR_ENV:-}" != 1 ]]; then
-            echo "herdr: requires HERDR_ENV=1" >&2
+          if [[ -z "''${HC_TERMINAL_ID:-}" ]]; then
+            echo "herdr-app: run this inside a herdr-app terminal" >&2
             return 1
           fi
-          local response workspace_id pane_id
-          # A moved pane keeps its launch-time environment; resolve live context.
-          response="$(herdr pane current --current)" || return
-          workspace_id="$(${pkgs.jq}/bin/jq -er \
-            '.result.pane.workspace_id | select(type == "string" and length > 0)' \
-            <<< "$response")" || return
-          response="$(herdr tab create --workspace "$workspace_id" \
-            --cwd "$PWD" --"$focus_flag")" || return
-          pane_id="$(${pkgs.jq}/bin/jq -er \
-            '.result.root_pane.pane_id | select(type == "string" and length > 0)' \
-            <<< "$response")" || {
-            echo "herdr: could not determine new pane id" >&2
-            return 1
-          }
-          local command="''${(j: :)''${(q)@}}"
-          herdr pane run "$pane_id" "$command"
+          local previous argv
+          previous="$(herdr-app status | ${pkgs.jq}/bin/jq -r '.tab // empty')" || return
+          argv="$(${pkgs.jq}/bin/jq -cn '$ARGS.positional' --args -- "$@")"
+          herdr-app do tab.new --folder "$PWD" --argv "$argv" >/dev/null || return
+          if [[ "$focus" == no-focus && -n "$previous" ]]; then
+            herdr-app do tab.select --id "$previous" >/dev/null
+          fi
         }
 
-        # hrf: launch a command in a new tab and focus it.
         hrf() { _herdr_new_tab focus "$@"; }
-
-        # hrn: launch a command in a new tab without focusing it.
         hrn() { _herdr_new_tab no-focus "$@"; }
 
         # Terraform state helpers preserve selected resource addresses.

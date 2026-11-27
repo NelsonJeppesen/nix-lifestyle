@@ -327,8 +327,6 @@ in
 
         scrollback_lines = 30000; # 30K lines of scrollback buffer
         strip_trailing_spaces = "smart";
-        # herdr draws its own tab/pane chrome, so hide kitty's tab bar entirely.
-        tab_bar_style = "hidden";
 
         # Allow OSC52 clipboard access.
         clipboard_control = "write-clipboard write-primary read-clipboard-ask read-primary-ask no-append";

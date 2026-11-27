@@ -65,16 +65,6 @@
       flake = false;
     };
 
-    herdr-projects = {
-      url = "github:eliasstravik/herdr-projects/v0.2.33";
-      flake = false;
-    };
-
-    herdr-plus = {
-      url = "github:cloudmanic/herdr-plus/v0.1.24";
-      flake = false;
-    };
-
     # The notification extension's review branch supplies its Nix package.
     gnome-github-notifications-redux = {
       url = "github:NelsonJeppesen/gnome-github-notifications-redux/review-01";
@@ -97,45 +87,11 @@
       paperclip,
       workiq,
       agent-deck,
-      herdr-projects,
-      herdr-plus,
       ...
     }:
     let
       system = "x86_64-linux";
-      pkgs = import nixpkgs {
-        inherit system;
-        overlays = [
-          (final: prev: {
-            herdr = prev.herdr.overrideAttrs (o: {
-              # Hide the expanded sidebar's Agents section: Spaces take the
-              # full height and the drag divider between them goes away. No
-              # config or plugin API can do this; the Agents header already
-              # skips drawing into a zero-height area. Upstream's versions stay
-              # alongside, unused, so a failed replace shows what moved.
-              postPatch = (o.postPatch or "") + ''
-                substituteInPlace src/ui/sidebar.rs \
-                  --replace-fail \
-                    'fn sidebar_section_heights(total_height: u16, split_ratio: f32) -> (u16, u16) {' \
-                    'fn sidebar_section_heights(total_height: u16, _split_ratio: f32) -> (u16, u16) {
-                    (total_height, 0)
-                }
-
-                #[allow(dead_code)]
-                fn upstream_sidebar_section_heights(total_height: u16, split_ratio: f32) -> (u16, u16) {' \
-                  --replace-fail \
-                    'pub(crate) fn sidebar_section_divider_rect(area: Rect, split_ratio: f32) -> Rect {' \
-                    'pub(crate) fn sidebar_section_divider_rect(_area: Rect, _split_ratio: f32) -> Rect {
-                    Rect::default()
-                }
-
-                #[allow(dead_code)]
-                fn upstream_sidebar_section_divider_rect(area: Rect, split_ratio: f32) -> Rect {'
-              '';
-            });
-          })
-        ];
-      };
+      pkgs = import nixpkgs { inherit system; };
     in
     {
       # Single user configuration for "nelson"
@@ -164,8 +120,6 @@
             paperclip
             workiq
             agent-deck
-            herdr-projects
-            herdr-plus
             ;
         };
       };

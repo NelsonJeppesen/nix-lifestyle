@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# herdr-app's stand-in for the herdr-plus ARC quick actions (herdr-plus.nix),
-# which only exist in the Herdr TUI. herdr-app.nix opens it in a new tab from
+# The herdr-arc actions as a picker. herdr-app.nix opens it in a new tab from
 # a key; the tab closes itself when the action is done or cancelled.
 # HERDR_ARC_REPO picks the repository (default ~/source/devops).
 set -euo pipefail
@@ -17,7 +16,6 @@ EOF
 }
 
 repo="${HERDR_ARC_REPO:-$HOME/source/devops}"
-export HERDR_ARC_UI=app
 
 # This tab is the shown one while it starts; close it on the way out. An
 # action that closes or leaves this Space first makes this a no-op.

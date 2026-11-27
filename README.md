@@ -108,7 +108,7 @@ Examples currently wired up:
 - **TLP**: powersave governors with AC/battery energy preferences and hardware-specific charge limits
 - **Firefox/Chrome/Electron**: explicit media and rendering preferences with default background scheduling and V8 memory management
 - **GNOME**: CapsLock → Super (via keyd), heavy dconf/keybinding remap, run-or-raise shortcuts
-- **Kitty + herdr**: Kitty renders one window; local Herdr Spaces own task worktrees, tabs, and sessions. Remote/mobile relay provisioning is disabled
+- **Herdr (herdr-app)**: one desktop window (`Super+E`); Herdr Spaces own task worktrees, tabs, and agents, which herdr-core (`hc`) keeps alive when the window closes
 - **Kitty + agent-deck**: a second Kitty window (`Super+A`) runs agent-deck, a tmux-backed dashboard of agent sessions
 - **Neovim**: nvf (`home-manager/neovim/nvf.nix`) — every plugin and language server is an explicit
   Nix option. No Lua config directory, nothing installs at runtime
@@ -121,13 +121,11 @@ Examples currently wired up:
 | Action                       | Command / Keys             |
 |------------------------------|----------------------------|
 | Update everything            | `update`; `update -n` previews both build plans |
-| Edit terminal scrollback     | herdr `F1`                 |
-| New Claude Code / OpenCode / Codex / shell tab | `Ctrl+Shift+Y` / `O` / `X` / `S` (in herdr) |
+| Open Herdr                   | `Super+E`                  |
+| New Claude Code / OpenCode / Codex / shell tab | `Ctrl+Shift+Y` / `O` / `X` / `S` (in Herdr) |
 | Open agent-deck dashboard    | `Super+A`                  |
-| Open herdr-projects popup    | `Ctrl+Shift+A` only when the optional `ai/herdr-projects.nix` module is enabled |
-| herdr-plus workspace picker | `Ctrl+Shift+G` (in herdr)  |
-| herdr-plus quick actions     | `Ctrl+Shift+E` (in herdr)  |
-| New/existing ARC worktree    | `Ctrl+Shift+E` → DevOps: ARC actions |
+| New/existing ARC worktree    | `Ctrl+Shift+E` (in Herdr)  |
+| Close ARC worktree + ticket  | `Ctrl+Shift+W` (in Herdr)  |
 | Global grep (nvim)           | `<leader>fg` (Telescope)   |
 | File explorer (nvim)         | `:Neotree`                |
 | Copy buffer to clipboard     | `:%y+`                     |

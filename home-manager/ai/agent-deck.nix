@@ -32,7 +32,7 @@ let
   };
 
   # Dedicated Kitty window for the agent-deck TUI. The class keeps
-  # run-or-raise from matching the herdr window, whose class is plain "kitty".
+  # run-or-raise from matching other Kitty windows, whose class is "kitty".
   kittyAgentDeck = pkgs.writeShellApplication {
     name = "kitty-agent-deck";
     text = ''
@@ -68,8 +68,8 @@ in
     # this read-only file; change settings here instead.
     ".config/agent-deck/config.toml".text = ''
       # Managed by home-manager (agent-deck.nix).
-      # Pre-select OpenCode, matching herdr's ctrl+shift+o launcher; the
-      # new-session dialog still offers every installed agent.
+      # Pre-select OpenCode; the new-session dialog still offers every
+      # installed agent.
       default_tool = "opencode"
       # Follow the desktop's light/dark preference.
       theme = "system"
@@ -90,7 +90,7 @@ in
 
       [shell]
       # Start agents through an interactive zsh so they get the same session
-      # variables and MCP tokens as a herdr pane.
+      # variables and MCP tokens as a Herdr terminal.
       launch_shell = true
 
       [ui]
@@ -98,7 +98,7 @@ in
       show_only_installed_tools = true
 
       [tmux]
-      # Follow Kitty's background, like herdr's panel_bg = "reset".
+      # Follow Kitty's background.
       window_style_override = "default"
     '';
   };
