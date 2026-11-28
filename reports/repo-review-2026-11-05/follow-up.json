@@ -1,0 +1,609 @@
+{
+  "title": "Selected review fixes and removals",
+  "created_utc": "2026-11-06T07:34:11.427493+00:00",
+  "selected_findings": [
+    {
+      "id": "AI-001",
+      "title": "WorkIQ aborts on startup because its native runtime is packaged incorrectly",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "AI-003",
+      "title": "Pi Herdr skill points to an absent package asset",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "AI-004",
+      "title": "ARC cleanup cannot retry a failed Jira transition after deleting the worktree",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "AI-005",
+      "title": "ARC branch creation silently continues after a failed origin fetch",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "AI-009",
+      "title": "ARC Jira helper confuses preapproval with tool availability",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "HOME-01",
+      "title": "GitHub authentication exposed in update argv",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "HOME-02",
+      "title": "Worktree validation required activation-oriented workflow",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "SYS-02",
+      "title": "S3 mount dispatches to the wrong helper",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "SYS-03",
+      "title": "First-install procedure cannot use standalone profile interface",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "SYS-05",
+      "title": "NVMe APST settings do not exist in installed TLP",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "SYS-10",
+      "title": "Hardware errors persist with i915 fallback",
+      "status": "Unresolved: hardware reproduction needed"
+    },
+    {
+      "id": "AI-010",
+      "title": "Herdr shortcut reference advertises an optional disabled plugin",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "AI-013",
+      "title": "Always-on agent dashboards consume laptop resources even without a UI",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "DOC-01",
+      "title": "Review guidance mixes obsolete paths, behavior and change narratives",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "HOME-05",
+      "title": "DNS diagnostic function overwrote PATH and mishandled aliases/IPv6",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "HOME-10",
+      "title": "Ignored dconf keys and misleading comments",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "HOME-11",
+      "title": "Disabled applications retained launch shortcuts",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "HOME-12",
+      "title": "Slack runtime-directory fallback used a shared /tmp pathname",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "HOME-16",
+      "title": "Browser and Electron tuning spends background resources without measurements",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "HOME-21",
+      "title": "AWS selections are recorded but not restored at new shell startup",
+      "status": "Implemented or revalidated in checkout"
+    },
+    {
+      "id": "SYS-14",
+      "title": "Boot-logo recut fails on portrait input and overwrites output during encoding",
+      "status": "Implemented or revalidated in checkout"
+    }
+  ],
+  "removed": [
+    "Slack token helper and MCP scaffolding/source input",
+    "kmscon module and machine imports",
+    "Factorio package/profile/source input",
+    "Herdr relay, tunnel, mobile provisioning and remote alias"
+  ],
+  "workflow": [
+    "One independent task per branch/worktree/Herdr Space, with named agent/test/shell tabs and one writer per checkout.",
+    "Installed handoff template: ~/.config/herdr/worktree-handoff.md. Copy it once to $(git rev-parse --git-path HANDOFF.md); record current owner, HEAD, scope, checks, ports, next step and integration state.",
+    "Validate from the task checkout: bash home-manager/cli/dotfiles/update -n --system-flake \"$PWD/nixos\" --home-flake \"$PWD/home-manager\".",
+    "Integrate reviewed commits serially, verify work and saved commits before cleanup, and use herdr-arc finish REPO KEY_OR_BRANCH for a failed Jira completion.",
+    "Start with two editing agents; use btop and /proc/pressure/memory plus /proc/pressure/io before increasing concurrency. Keep mutable outputs, ports and task cloud/Kubernetes environments separate."
+  ],
+  "notes": [
+    "The selected code fixes and removals are prepared in the repository. No system/Home Manager activation, application restart, service stop, scrub, Jira mutation, or commit was performed.",
+    "Incoming OpenSSH and Tailscale SSH are disabled on both laptops. Outgoing Git SSH, SSH commit signing, and agenix identity files remain intact; broader outgoing-SSH removal awaits clarification because it needs replacement authentication/signing and secret-identity planning.",
+    "SYS-10 is not fixed: all 26 complete boots inspected show UCSI timeouts across five kernels, and the running kernel already contains the proposed timeout change. A dock/display cold-boot comparison and command-level UCSI tracing are needed before choosing a hardware workaround.",
+    "HOME-01 prevents future credential arguments/logging. The GitHub credential recorded in retained logs still needs rotation; no credential value was copied or rotated during this task.",
+    "Removed Herdr relay/tunnel units retire at the next successful Home Manager switch. Paperclip has no boot/login target but an already-running instance may need an explicit systemctl --user stop paperclipai. The separate OpenCode web service/tunnel remains configured.",
+    "Monthly Btrfs scrub runs at idle priority on AC only. A battery-skipped run waits until the next timer window or a manual start on AC; plugging in alone does not retry it. Scrub is not a backup.",
+    "Browser/Electron scheduling and memory changes apply at subsequent launches; no improvement in battery life or latency is claimed without measurements.",
+    "Unrelated scanner modules, script and documentation were preserved byte-for-byte. All retained dependency pins are unchanged; only the removed Slack, Herdr remote and Factorio lock nodes were pruned."
+  ],
+  "reviews": {
+    "system": {
+      "scope": "User-selected NixOS follow-up; only repository declarations/docs changed. No activation, scrub, mount, firmware update, service restart, reboot, network preference mutation, or commit.",
+      "completed_at": "2026-11-06T07:32:27.180510+00:00",
+      "changes": [
+        {
+          "request": "Remove kmscon",
+          "status": "implemented",
+          "details": "Deleted console.nix and both machine imports. Kernel VT getty is used through NixOS defaults. No maintained source reference remains; no kmscon system package evaluated."
+        },
+        {
+          "request": "Remove Factorio",
+          "status": "implemented",
+          "details": "Deleted factorio.nix, 2025 import, flake input/output arg/specialArg, isolated lock node, docs references. All remaining lock node contents unchanged."
+        },
+        {
+          "request": "Remove incoming SSH",
+          "status": "implemented pending activation",
+          "details": "services.openssh.enable=false and openFirewall=false in shared profile; Tailscale extraSetFlags explicitly --ssh=false. No sshd unit and no TCP22 global allowed port evaluate. Outgoing SSH clients retained per root coordination."
+        },
+        {
+          "request": "Preserve decryption when SSH server disabled",
+          "status": "implemented",
+          "details": "agenix default identity list becomes empty with sshd disabled; explicitly configured both existing system host private-key paths. Files confirmed present via metadata only; contents not read or changed."
+        },
+        {
+          "request": "Btrfs scrub",
+          "status": "implemented pending activation",
+          "details": "New storage-maintenance.nix imported by both machines: monthly scrub of /, ConditionACPower=true, persistent timer; pinned module supplies Nice=19 and idle CPU/IO class. README documents manual AC start after skipped schedule and checksum/repair/backup limits."
+        },
+        {
+          "request": "HOME16 system Chrome policy alignment",
+          "status": "implemented",
+          "details": "Removed forced Battery Saver, Memory Saver, intensive background timer throttling, and network-prediction policies. Retained privacy, extensions, disk-cache size and per-host background-process policy."
+        },
+        {
+          "request": "SYS02/SYS03/SYS05/SYS14 existing fixes",
+          "status": "verified preserved",
+          "details": "S3 helper type remains s3fs, install recipe uses locked Disko and target-relative symlink with secrets/identity setup, inert TLP APST variables absent, boot-logo source covers portrait/square and atomically replaces successful output."
+        },
+        {
+          "request": "Preserve scanner work",
+          "status": "verified",
+          "details": "Both new scanner imports and scanner profile preserved; hardware.sane.enable=true on both evaluated hosts. No scanner file edits."
+        }
+      ],
+      "hardware_SYS10": {
+        "status": "investigated; no proven safe configuration fix identified",
+        "scan": "All retained _TRANSPORT=kernel journal records since 2026-10-01 local time through review collection; 26 complete boots plus one partial boot. Not journalctl -k default current-boot-only.",
+        "kernels": [
+          "7.2.8",
+          "7.2.9",
+          "7.2.11",
+          "7.3.0",
+          "7.3.1"
+        ],
+        "message_counts": {
+          "acpi_ecup": 112,
+          "ucsi_timeout": 26,
+          "i915_atomic": 19,
+          "i915_act": 2,
+          "i8042": 3,
+          "xe_tlb": 47
+        },
+        "ucsi": "Timeout occurs in all 26 complete boots; current /sys/class/typec is empty. Kernel 7.3.1 source already uses UCSI_TIMEOUT_MS=10000 for command completion, so proposed 5s-to-10s upstream fix is already present and cannot resolve this instance.",
+        "i915": "Current boot: 9 atomic-update messages and one 3-second ACT wait timeout. Retained xe boots have 47 TLB invalidation timeout messages; switching back to xe is not an evidenced mitigation. Recent upstream MST patch addresses a related disconnect/ACT sequence but applicability to this boot-time status-00 case is unproven.",
+        "firmware": "Read-only fwupdmgr get-updates --json returned no available releases using existing metadata; metadata not refreshed and firmware not updated.",
+        "next_steps": [
+          "Reproduce a cold boot with dock/display attached versus detached and record connector functionality, not just log count.",
+          "Collect UCSI command/CCI debug evidence to identify which command times out; current generic PPM error alone cannot distinguish firmware stall from other driver failures.",
+          "Correlate i915 atomic-update messages with visible flicker/blanking and display refresh/VRR state before testing any PSR or modesetting workaround.",
+          "Track applicable upstream MST fixes and test a kernel containing them only with a bootable recovery generation and physical display verification."
+        ],
+        "sources": [
+          {
+            "url": "https://raw.githubusercontent.com/gregkh/linux/v7.3.1/drivers/usb/typec/ucsi/ucsi.c",
+            "supports": "UCSI 10-second command timeout and retry behavior in the running kernel release; source lines 27,88-90,2092-2108."
+          },
+          {
+            "url": "https://raw.githubusercontent.com/gregkh/linux/v7.3.1/drivers/gpu/drm/i915/display/intel_dp_mst.c",
+            "supports": "ACT waits in MST payload enable/disable paths; not a causal diagnosis of this hardware."
+          },
+          {
+            "url": "https://go.mail-archive.com/dri-devel%40lists.freedesktop.org/msg648750.html",
+            "supports": "Original upstream patch author describes disconnect/MST ACT waits and proposed fix; not proven to match local incident."
+          }
+        ],
+        "boot_summary_file": "/tmp/nix-lifestyle-system-hardware-followup.json"
+      },
+      "checks": [
+        {
+          "command": "nixos-rebuild dry-build --flake ./nixos#lg-gram-pro-17-2025",
+          "exit": 0,
+          "derivations": 52,
+          "warnings": [
+            "dirty Git tree"
+          ],
+          "log": "/tmp/nix-lifestyle-system-followup-pro.log"
+        },
+        {
+          "command": "nixos-rebuild dry-build --flake ./nixos#lg-gram-14-2022",
+          "exit": 0,
+          "derivations": 74,
+          "warnings": [
+            "dirty Git tree"
+          ],
+          "log": "/tmp/nix-lifestyle-system-followup-14.log"
+        },
+        {
+          "command": "Both-host option assertions",
+          "exit": 0,
+          "data": "/tmp/nix-lifestyle-system-followup-options.json"
+        },
+        {
+          "command": "Lock graph comparison against HEAD",
+          "exit": 0,
+          "details": "Only nixpkgs-factorio node and root reference removed; agenix,disko,nixpkgs locked metadata unchanged."
+        },
+        {
+          "command": "nixfmt --check touched Nix, bash -n, shellcheck, git diff --check -- nixos",
+          "exit": 0
+        }
+      ],
+      "limitations": [
+        "Changes take effect only at activation; currently running sshd/service state was not altered.",
+        "An AC condition skipped at the monthly timer window does not retry on charger insertion. README includes systemctl start btrfs-scrub@-.service while on AC.",
+        "Dry builds evaluate and plan builds; they do not boot-test graphics, mount S3, run scrub, or perform destructive install.",
+        "Btrfs scrub repairs only from an available valid copy and is not a substitute for off-device backup.",
+        "SYS10 is explicitly not claimed fixed."
+      ],
+      "sources": [
+        {
+          "url": "https://chromeenterprise.google/policies/network-prediction-options/",
+          "supports": "0 enables network prediction on any connection; 2 disables it; unset restores enabled but user-changeable default. The change removes the forced policy, not a privacy disable."
+        }
+      ],
+      "evaluated_options": {
+        "lg-gram-14-2022": {
+          "age_identity_paths": [
+            "/etc/ssh/ssh_host_ed25519_key",
+            "/etc/ssh/ssh_host_rsa_key"
+          ],
+          "chrome_policy": {
+            "AlternateErrorPagesEnabled": false,
+            "AutofillCreditCardEnabled": false,
+            "BackgroundModeEnabled": false,
+            "BrowserAddPersonEnabled": false,
+            "BrowserGuestModeEnabled": false,
+            "DefaultBrowserSettingEnabled": false,
+            "DiskCacheSize": 2147483647,
+            "ExtensionInstallForcelist": [
+              "nngceckbapebfimnlniiiahkandclblb;https://clients2.google.com/service/update2/crx",
+              "eimadpbcbfnmbkopoojfekhnkhdbieeh;https://clients2.google.com/service/update2/crx"
+            ],
+            "MetricsReportingEnabled": false,
+            "PasswordManagerEnabled": false,
+            "PromotionalTabsEnabled": false,
+            "SearchSuggestEnabled": false,
+            "SpellCheckServiceEnabled": false,
+            "UrlKeyedAnonymizedDataCollectionEnabled": false
+          },
+          "kmscon_enabled": false,
+          "s3fs_type": "s3fs",
+          "scanner_enabled": true,
+          "scrub": {
+            "enable": true,
+            "fileSystems": [
+              "/"
+            ],
+            "interval": "monthly",
+            "limit": null
+          },
+          "scrub_ac": true,
+          "scrub_cpu": "idle",
+          "scrub_io": "idle",
+          "scrub_nice": 19,
+          "scrub_timer": {
+            "AccuracySec": "1d",
+            "OnCalendar": "monthly",
+            "Persistent": true
+          },
+          "ssh_enabled": false,
+          "ssh_open_firewall": false,
+          "sshd_unit_declared": false,
+          "tailscale_set_flags": [
+            "--operator=nelson",
+            "--ssh=false"
+          ],
+          "tcp_ports": [],
+          "unwanted_packages": []
+        },
+        "lg-gram-pro-17-2025": {
+          "age_identity_paths": [
+            "/etc/ssh/ssh_host_ed25519_key",
+            "/etc/ssh/ssh_host_rsa_key"
+          ],
+          "chrome_policy": {
+            "AlternateErrorPagesEnabled": false,
+            "AutofillCreditCardEnabled": false,
+            "BackgroundModeEnabled": true,
+            "BrowserAddPersonEnabled": false,
+            "BrowserGuestModeEnabled": false,
+            "DefaultBrowserSettingEnabled": false,
+            "DiskCacheSize": 2147483647,
+            "ExtensionInstallForcelist": [
+              "nngceckbapebfimnlniiiahkandclblb;https://clients2.google.com/service/update2/crx",
+              "eimadpbcbfnmbkopoojfekhnkhdbieeh;https://clients2.google.com/service/update2/crx"
+            ],
+            "MetricsReportingEnabled": false,
+            "PasswordManagerEnabled": false,
+            "PromotionalTabsEnabled": false,
+            "SearchSuggestEnabled": false,
+            "SpellCheckServiceEnabled": false,
+            "UrlKeyedAnonymizedDataCollectionEnabled": false
+          },
+          "kmscon_enabled": false,
+          "s3fs_type": "s3fs",
+          "scanner_enabled": true,
+          "scrub": {
+            "enable": true,
+            "fileSystems": [
+              "/"
+            ],
+            "interval": "monthly",
+            "limit": null
+          },
+          "scrub_ac": true,
+          "scrub_cpu": "idle",
+          "scrub_io": "idle",
+          "scrub_nice": 19,
+          "scrub_timer": {
+            "AccuracySec": "1d",
+            "OnCalendar": "monthly",
+            "Persistent": true
+          },
+          "ssh_enabled": false,
+          "ssh_open_firewall": false,
+          "sshd_unit_declared": false,
+          "tailscale_set_flags": [
+            "--operator=nelson",
+            "--ssh=false"
+          ],
+          "tcp_ports": [],
+          "unwanted_packages": []
+        }
+      }
+    },
+    "ai": {
+      "changes": [
+        {
+          "request": "Remove Slack helper",
+          "status": "implemented",
+          "files_deleted": [
+            "home-manager/ai/bin/slack-stealth-tokens",
+            "home-manager/ai/slack-mcp.nix"
+          ],
+          "details": "Removed disabled Slack build/server/tool-list scaffolding from mcp.nix and pi.nix, optional import, and slack-mcp-server flake input/arguments/lock node. Native Slack clients/connectors remain untouched."
+        },
+        {
+          "request": "AI-001 WorkIQ startup",
+          "status": "implemented and revalidated",
+          "file": "home-manager/ai/microsoft-365.nix",
+          "details": "Correct library outputs, libexec executable naming, and post-install startup check. Fixed package --help passes."
+        },
+        {
+          "request": "AI-003 Pi skill",
+          "status": "implemented and revalidated",
+          "file": "home-manager/ai/pi.nix",
+          "details": "Pi references the existing version-matched share/skills/herdr/herdr/SKILL.md asset."
+        },
+        {
+          "request": "AI-004 ARC Jira recovery",
+          "status": "implemented and revalidated",
+          "file": "home-manager/ai/bin/herdr-arc",
+          "details": "herdr-arc finish REPO KEY_OR_BRANCH retries Jira only with confirmation. Close prints a recoverable command after a failed Jira step."
+        },
+        {
+          "request": "AI-005 ARC fresh fetch",
+          "status": "implemented and revalidated",
+          "file": "home-manager/ai/bin/herdr-arc",
+          "details": "Failed origin fetch stops branch/worktree creation. No stale base fallback."
+        },
+        {
+          "request": "AI-009 tool preapproval",
+          "status": "implemented and reviewed",
+          "file": "home-manager/ai/bin/herdr-arc",
+          "details": "Built-in tools disabled using --tools \"\"; comments correctly describe --allowedTools as MCP preapproval rather than hiding all other MCP tools."
+        },
+        {
+          "request": "AI-010 shortcut accuracy",
+          "status": "implemented",
+          "file": "home-manager/ai/dotfiles/herdr-usage.txt",
+          "details": "Projects shortcut explicitly optional; removed hr remote shortcut; added ARC recovery, parallel handoff, and Paperclip manual controls."
+        },
+        {
+          "request": "Disable Herdr remote access provisioning",
+          "status": "implemented; not activated",
+          "files_deleted": [
+            "home-manager/ai/herdr-remote.nix",
+            "home-manager/ai/bin/herdr-mobile-relay-ensure"
+          ],
+          "details": "Removed relay/tunnel module import, source input/arguments/lock node, mobile installer activation and helper packaging, remote alias, and relay-specific uv/cloudflared package entries. Evaluated configuration contains no Herdr relay services or mobile activation. Native Herdr SSH functionality and existing manually configured remote profiles are not modified."
+        },
+        {
+          "request": "AI-013 on-demand dashboards",
+          "status": "implemented; not activated",
+          "file": "home-manager/ai/paperclip.nix",
+          "details": "Paperclip keeps its CLI and service but has no WantedBy login/boot target. Manual commands: systemctl --user start paperclipai and systemctl --user stop paperclipai. Herdr dashboard service is removed with remote provisioning."
+        },
+        {
+          "request": "Adopt worktree handoff/Space workflow",
+          "status": "implemented and fixture-validated",
+          "files": [
+            "home-manager/ai/dotfiles/worktree-handoff.md",
+            "home-manager/doc/herdr-policy.md",
+            "home-manager/ai/herdr.nix"
+          ],
+          "details": "Installs ~/.config/herdr/worktree-handoff.md. Copy once per task to $(git rev-parse --git-path HANDOFF.md). Template records goal/acceptance, owner, branch/base/current commit, Herdr IDs, file boundaries, ports/output, checks, blockers, next action and merge/push state. Policy enforces one writer/worktree and named task tabs; records are current snapshots outside tracked source."
+        }
+      ],
+      "checks": [
+        {
+          "name": "Targeted Home Manager configuration evaluation",
+          "result": "pass",
+          "observed": {
+            "startServices": true,
+            "paperclipWantedBy": [],
+            "relayServices": [],
+            "mobileActivation": false,
+            "remoteAlias": false,
+            "slackServer": false,
+            "piSkill": "existing Herdr 0.9.5 asset",
+            "workiq": "/nix/store/il2im8lpyx5saxl2wk6fgj2dzk00w6hx-workiq-1.0.0/bin/workiq"
+          }
+        },
+        {
+          "name": "Flake lock graph comparison",
+          "result": "pass",
+          "detail": "Only slack-mcp-server and herdr-remote orphan source nodes/root edges removed. Every other node and pin is byte-equivalent as decoded JSON."
+        },
+        {
+          "name": "Removal reference check",
+          "result": "pass",
+          "detail": "No slack-mcp-server/slackMcpServer/SLACK_MCP references in current AI Nix sources or flake files. Removed helper/module files absent."
+        },
+        {
+          "name": "Two linked-worktree handoff fixture",
+          "result": "pass",
+          "detail": "git --git-path HANDOFF.md resolves distinct metadata files for two test worktrees; writing handoffs leaves both worktree git status clean."
+        },
+        {
+          "name": "ARC failure-path fixtures",
+          "result": "pass",
+          "detail": "Failed fetch invokes no Git mutation; failed/unconfirmed Jira completion returns failure; confirmed completion clears ticket cache."
+        },
+        {
+          "name": "WorkIQ --help / Pi skill asset check",
+          "result": "pass"
+        },
+        {
+          "name": "ShellCheck, bash -n, nixfmt, git diff --check",
+          "result": "pass"
+        },
+        {
+          "name": "Live service changes / Jira writes",
+          "result": "not performed",
+          "detail": "Only source edits and read-only/isolated tests. No live service stop/start, Home Manager switch, or Jira mutation."
+        }
+      ],
+      "activation_notes": [
+        "Home Manager configuration evaluates systemd.user.startServices=true. Its documented activation behavior stops obsolete generation-owned services; removing Herdr relay/tunnel units retires them at the next successful switch.",
+        "No live service was stopped during this task. Paperclip is no longer wanted at boot/login, but an already-running instance may continue until explicitly stopped; the final operator instructions should include the manual stop command if immediate resource reduction is desired.",
+        "Existing Herdr/mobile state and credentials were retained outside the repository. No cleanup of user state or remote Cloudflare resources was attempted.",
+        "OpenCode web service/tunnel remains configured; the request to disable Herdr remote access does not remove the separate OpenCode endpoint."
+      ],
+      "commands": {
+        "paperclip_start": "systemctl --user start paperclipai",
+        "paperclip_stop": "systemctl --user stop paperclipai",
+        "handoff": "handoff=\"$(git rev-parse --git-path HANDOFF.md)\"; test -e \"$handoff\" || cp ~/.config/herdr/worktree-handoff.md \"$handoff\"",
+        "jira_retry": "herdr-arc finish REPO KEY_OR_BRANCH"
+      }
+    },
+    "home": {
+      "selected": [
+        "HOME-01",
+        "HOME-02",
+        "HOME-05",
+        "HOME-10",
+        "HOME-11",
+        "HOME-12",
+        "HOME-16",
+        "HOME-21"
+      ],
+      "modified_this_followup": [
+        "home-manager/cli/zsh.nix",
+        "home-manager/gui/chrome.nix",
+        "home-manager/gui/slack.nix",
+        "home-manager/gui/chatgpt.nix"
+      ],
+      "verified_prior_fixes": {
+        "HOME-01": "Both updates use current-user Nix processes with a temporary 0700 directory / 0600 credential include; no token argv; auth fetched only for -u; failure gating and cleanup verified. No credential rotation or log deletion performed.",
+        "HOME-02": "update -n accepts explicit --system-flake and --home-flake directories, passes no-write/no-update lock flags, has no sudo or activation, rejects -u/-n together.",
+        "HOME-05": "Zsh curl diagnostic uses request_path instead of special PATH-linked path, filters CNAMEs, deduplicates records, brackets IPv6.",
+        "HOME-10": "Invalid wm message-tray/media-keys screenshot keys absent; valid shell keybindings remain; suspend/clipboard/Unblank comments corrected.",
+        "HOME-11": "Firefox and Telegram launch-or-raise bindings inactive as optional comments.",
+        "HOME-12": "Slack uses runtime directory or private XDG/home cache, creating cache leaf 0700; no shared /tmp fallback."
+      },
+      "new_fixes": {
+        "HOME-16": "Chrome, Slack and ChatGPT use default background timers/priority and V8 heaps; Chrome enlarged BFCache and explicit prefetch experiment flags removed. Wayland/GPU flags and application-specific cache workarounds preserved. System Chrome policy cleanup coordinated with system reviewer. No processes restarted; changes apply at future launches.",
+        "HOME-21": "ap/ar set AWS_PROFILE/AWS_REGION directly in current shell and children. They neither write nor source shared sticky files. Cancel retains prior values. rst no longer truncates sticky files. Per-worktree persistence is explicitly configured with reviewed direnv files."
+      },
+      "checks": [
+        {
+          "name": "Existing isolated CLI checks",
+          "result": "pass",
+          "details": "Repeated /tmp/home-review-checks.py: update dry-run and failure paths, credential permissions/cleanup, actual Nix include parsing, notes and rgreplace fixtures."
+        },
+        {
+          "name": "Existing embedded shell checks",
+          "result": "pass",
+          "details": "Repeated /tmp/home-review-embedded-checks.py: whole Zsh init syntax, curl diagnostic, bounded per-UID Flameshot launcher."
+        },
+        {
+          "name": "AWS shell-scope checks",
+          "result": "pass",
+          "details": "Optional query, literal profile with shell metacharacters, cancellation preservation, no .aws/sticky changes; /tmp/home-followup-checks.py."
+        },
+        {
+          "name": "Slack cache checks",
+          "result": "pass",
+          "details": "XDG_RUNTIME_DIR, XDG_CACHE_HOME and HOME fallback tested with spaces and 0700 leaf permissions."
+        },
+        {
+          "name": "Resource policy source checks",
+          "result": "pass",
+          "details": "No disabled-background-throttling, large heap, custom BFCache or explicit prefetch flags in Chrome/Slack/ChatGPT; GPU rasterization retained."
+        },
+        {
+          "name": "GNOME selected findings",
+          "result": "pass",
+          "details": "Installed wm schema compared, invalid source keys absent, optional app launch rows inactive."
+        },
+        {
+          "name": "Formatting and parsing",
+          "result": "pass",
+          "details": "nixfmt and nix-instantiate --parse for four follow-up modules; shellcheck update; git diff --check."
+        },
+        {
+          "name": "Full dry builds",
+          "result": "coordinated with root",
+          "details": "No activation or process restart requested or performed."
+        }
+      ],
+      "limits": [
+        "No battery or latency improvement is claimed without measurements after a new app launch.",
+        "Existing shell AWS selection is inherited by child processes; launching a new process from that shell inherits it intentionally.",
+        "rst still clears the selected kubeconfig current context via kubectx --unset, an existing shared-context behavior outside AWS-only fix scope.",
+        "Legacy ~/.aws/sticky files are left untouched; source configuration no longer reads or writes them."
+      ],
+      "scanner_work": "No edits to scanner modules/script/docs or imports; unrelated concurrent work preserved.",
+      "documentation_commands": [
+        "ap [QUERY] exports AWS_PROFILE in this shell",
+        "ar [QUERY] exports AWS_REGION in this shell",
+        "update -n --system-flake \"$PWD/nixos\" --home-flake \"$PWD/home-manager\"",
+        "Use reviewed per-worktree .envrc for persistent AWS_PROFILE/AWS_REGION, with no credentials committed."
+      ]
+    }
+  },
+  "root_checks": {
+    "home_dry_build": "PASS: final nix build --dry-run --no-link --no-update-lock-file ./home-manager#homeConfigurations.nelson.activationPackage after uv relocation; no activation.",
+    "uv_regression": "uv remains installed after relocating it from removed relay dependencies to CLI packages; uvx aliases preserved",
+    "scanner_preservation": "four scanner files match starting SHA256 hashes",
+    "source_whitespace": "git diff --check passed"
+  },
+  "activation": "not performed"
+}

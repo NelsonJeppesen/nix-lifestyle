@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Nix Lifestyle source review, verified fixes, log findings, and workflow recommendations.">
+<title>Nix Lifestyle — repository review</title><style>
+:root{color-scheme:light;--ink:#18302e;--muted:#526865;--paper:#f3f5ef;--card:#fff;--line:#d8dfd6;--accent:#176654}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:45px 25px 80px}header{padding:18px 0 32px}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.1;letter-spacing:-.04em;margin:16px 0}h2{font-size:1.8rem;line-height:1.2;margin:0 0 18px}h3{line-height:1.35;margin:12px 0}p{margin:10px 0 18px}a{color:var(--accent);text-underline-offset:3px}h3 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}.eyebrow{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}.lead{font-size:1.18rem;max-width:850px}.subtle{color:var(--muted);font-size:14px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:25px 0}.stats div{background:var(--card);padding:18px;border:1px solid var(--line);border-radius:9px}.stats strong{display:block;font-size:30px;line-height:1.2}.stats span{font-size:13px;color:var(--muted)}nav{display:flex;gap:16px;flex-wrap:wrap;padding:15px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}section{padding-top:42px;scroll-margin-top:15px}.callout{padding:20px 24px;border-left:4px solid var(--accent);background:#e4eee5;margin:22px 0}.callout p:last-child{margin-bottom:0}.filters{display:flex;flex-wrap:wrap;gap:12px;padding:15px;background:#e8ede5;border-radius:9px;margin:20px 0}.filters label{display:flex;flex-direction:column;font-size:13px;gap:4px}.filters label:first-child{flex:1;min-width:230px}input,select,button{font:inherit;padding:9px 12px;border:1px solid #adbeb3;border-radius:5px;background:white;color:var(--ink)}button{cursor:pointer}.finding{background:var(--card);padding:24px;border:1px solid var(--line);border-radius:9px;margin:16px 0;scroll-margin-top:20px}.finding:target{outline:3px solid #6e9b81}.meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}.badge{border-radius:5px;background:#e3e8df;padding:2px 7px;font-weight:750;color:var(--ink)}.P1{background:#f6d8d2;color:#813326}.P2{background:#f4e8c9;color:#694e1f}.state{margin-left:auto;font-weight:650}summary{cursor:pointer;color:var(--accent);font-weight:600}details{margin:14px 0}pre{font-size:12px;line-height:1.65;overflow:auto;max-height:600px;padding:18px;background:#eaf0e8;border-radius:8px}code{font:13px/1.5 ui-monospace,monospace;overflow-wrap:anywhere}.references{line-height:1.85}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.proposal{background:var(--card);border:1px solid var(--line);padding:22px;border-radius:9px}.proposal p{font-size:15px}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px;background:white}td,th{padding:12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{background:#e6ece2}li{padding:5px 0}footer{border-top:1px solid var(--line);margin-top:40px;padding-top:20px;color:var(--muted);font-size:13px}[hidden]{display:none!important}
+@media(max-width:700px){main{padding:24px 15px}.stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.state{margin-left:0}.finding{padding:18px}}
+@media print{.filters,nav,button{display:none!important}main{max-width:none;padding:0}body{background:white;font-size:11pt}.finding,.proposal{break-inside:avoid}.grid{display:block}.proposal{margin:10px 0}pre{max-height:none;white-space:pre-wrap}.finding[hidden]{display:block!important}section{padding-top:20px}.stats{grid-template-columns:repeat(4,1fr)}}
+</style></head><body><main>
+<header><div class="eyebrow">5 November 2026 · four reviewers · two independent flakes</div>
+<h1>Nix Lifestyle<br>Repository review</h1>
+<p class="lead">The largest confirmed failure is WorkIQ’s native startup: 2,151 retained abort records, reproduced locally and fixed with a successful package build. The review also repairs S3 mount dispatch, worktree validation, editor formatting and several shell failure paths.</p>
+<p class="subtle">Baseline <code>19ec86787d35</code> · initially clean worktree · 90 Nix modules · changes remain uncommitted and unactivated.</p>
+<div class="stats"><div><strong>131</strong><span>tracked files reviewed</span></div><div><strong>3</strong><span>Partially addressed</span></div><div><strong>29</strong><span>Fixed in checkout</span></div><div><strong>20</strong><span>Follow-up</span></div></div>
+<nav aria-label="Report sections"><a href="#findings">Findings</a><a href="#logs">Logs</a><a href="#workflow">Herdr / worktrees</a><a href="#ha">Home Assistant</a><a href="#checks">Validation</a><a href="#scope">Scope</a><button id="print">Print / save PDF</button></nav></header>
+<div class="callout"><b>First follow-ups</b><p>Rotate the GitHub credential exposed in 212 retained sudo command records. Review and activate the fixes, then verify WorkIQ startup and S3 access. Verify the 2022 laptop’s disk identity before a reinstall. Decide backup coverage and SSH/direnv access policy before changing those behaviors.</p></div>
+<p>Comments now describe current intent for another reviewer. All three agent guides prohibit change history in comments except active bug workarounds. Archived evidence and the changelog retain their purpose as records.</p>
+<section id="findings"><h2>Findings and disposition</h2><p>“Fixed in checkout” means the source change and stated checks are complete. It does not mean deployed. P1 denotes high impact; P2 is a material defect or policy risk; P3 is a smaller defect or improvement. Some findings share an underlying concern across layers.</p>
+<div class="filters"><label>Search<input id="search" type="search" placeholder="WorkIQ, credentials, worktree…"></label><label>Disposition<select id="state"><option value="">All</option><option>Partially addressed</option><option>Fixed in checkout</option><option>Follow-up</option></select></label><label>Area<select id="area"><option value="">All</option><option>AI / Herdr</option><option>NixOS</option><option>Repository / docs</option><option>Shell / desktop / editor</option></select></label><button id="reset">Reset</button></div><p id="count" aria-live="polite"></p><article class="finding" id="AI-001" data-state="Fixed in checkout" data-area="AI / Herdr">
+      <div class="meta"><span class="badge P1">P1</span>
+      <span>AI-001 · AI / Herdr</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#AI-001">WorkIQ aborts on startup because its native runtime is packaged incorrectly</a></h3>
+      <p>The installed CLI aborts even for --help with No usable version of libssl was found. Its runtime search path points to the OpenSSL bin output, whose lib directory does not exist. Correcting that reveals a second System.CommandLine failure: the hidden .workiq-wrapped basename produces an empty root-command alias. The package now uses library outputs and a libexec/workiq executable behind a separate wrapper; a sandboxed post-install --help check passes.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/ai/microsoft-365.nix"><code>home-manager/ai/microsoft-365.nix:20</code></a><br><a href="../../home-manager/ai/microsoft-365.nix"><code>home-manager/ai/microsoft-365.nix:32</code></a><br><a href="../../home-manager/ai/microsoft-365.nix"><code>home-manager/ai/microsoft-365.nix:41</code></a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Next step.</b> Activate the reviewed Home Manager generation when ready, then restart affected agent clients to pick up the new MCP command.</p><p><b>Validation limit.</b> No authenticated WorkIQ query or tenant access was attempted. Initial retained coredump aggregation counted 2,151 WorkIQ SIGABRT records; the diagnostic probe itself produced an additional abort and is excluded from that initial count.</p></details></article><article class="finding" id="SYS-01" data-state="Partially addressed" data-area="NixOS">
+      <div class="meta"><span class="badge P1">P1</span>
+      <span>SYS-01 · NixOS</span><span class="state">Partially addressed</span></div>
+      <h3><a href="#SYS-01">Installation disk identity must survive NVMe enumeration changes</a></h3>
+      <p>Prior retained review observed OS on nvme1n1; current /boot and crypted backing device are nvme0n1. Verified stable OS disk EUI now lives in 2025 machine module; shared layout no longer chooses hardware. 2022 keeps its existing target with explicit verification requirement because that physical host is unavailable.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/machines/lg-gram-pro-17-2025.nix"><code>nixos/machines/lg-gram-pro-17-2025.nix:10</code></a></p>
+      <p><b>Review status.</b> fixed on verified host; 2022 verification pending</p><p><b>Next step.</b> Before any 2022 destructive install, verify and select its stable by-id device on that host.</p></details></article><article class="finding" id="AI-002" data-state="Fixed in checkout" data-area="AI / Herdr">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>AI-002 · AI / Herdr</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#AI-002">Slack helper emits shell-evaluable token data without quoting</a></h3>
+      <p>The optional Slack module evaluates helper output. Raw LevelDB token candidates may contain shell metacharacters. Both shell output modes now use shlex.quote, and token fragments are omitted from error diagnostics.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/ai/bin/slack-stealth-tokens"><code>home-manager/ai/bin/slack-stealth-tokens:265</code></a><br><a href="../../home-manager/ai/bin/slack-stealth-tokens"><code>home-manager/ai/bin/slack-stealth-tokens:177</code></a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Validation limit.</b> The Slack module is currently disabled. Synthetic data only was used for tests; no real credentials were extracted. Raw LevelDB scanning still cannot reliably choose the current token among multiple stale/workspace tokens.</p></details></article><article class="finding" id="AI-003" data-state="Fixed in checkout" data-area="AI / Herdr">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>AI-003 · AI / Herdr</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#AI-003">Pi Herdr skill points to an absent package asset</a></h3>
+      <p>The live Pi skill link is dangling. Its source now matches the working OpenCode skill asset under share/skills/herdr/herdr/SKILL.md.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/ai/pi.nix"><code>home-manager/ai/pi.nix:61</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="AI-004" data-state="Fixed in checkout" data-area="AI / Herdr">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>AI-004 · AI / Herdr</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#AI-004">ARC cleanup cannot retry a failed Jira transition after deleting the worktree</a></h3>
+      <p>Added herdr-arc finish REPO KEY_OR_BRANCH with explicit confirmation and no checkout dependency. Close prints the exact recovery command when Jira completion fails and leaves the Space available. The Jira helper reads the issue before/after transitioning and expects a DONE acknowledgement; the packaged CLI is on PATH.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/ai/bin/herdr-arc"><code>home-manager/ai/bin/herdr-arc:331</code></a><br><a href="../../home-manager/ai/bin/herdr-arc"><code>home-manager/ai/bin/herdr-arc:343</code></a><br><a href="../../home-manager/ai/bin/herdr-arc"><code>home-manager/ai/bin/herdr-arc:382</code></a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Next step.</b> Use the printed finish command, then close the remaining Space after recovery.</p><p><b>Validation limit.</b> The transition still runs through Claude and an MCP tool; DONE is the model acknowledgement, not an independently authenticated API result checked by this shell script. No real Jira transitions were performed.</p></details></article><article class="finding" id="AI-005" data-state="Fixed in checkout" data-area="AI / Herdr">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>AI-005 · AI / Herdr</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#AI-005">ARC branch creation silently continues after a failed origin fetch</a></h3>
+      <p>Fresh-worktree creation now stops before Git mutation when the background fetch fails, instead of silently branching from stale origin/main. A fixture verifies no worktree command runs on fetch failure.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/ai/bin/herdr-arc"><code>home-manager/ai/bin/herdr-arc:186</code></a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Validation limit.</b> A ticket filed before a fetch failure can already exist; resume with the existing-ticket action rather than filing it again.</p></details></article><article class="finding" id="AI-006" data-state="Fixed in checkout" data-area="AI / Herdr">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>AI-006 · AI / Herdr</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#AI-006">Tunnel wrappers expose credentials through process arguments</a></h3>
+      <p>Both tunnel wrappers pass a file path using --token-file rather than substituting secret contents into argv. They unset TUNNEL_TOKEN because that inherited variable otherwise overrides the file. OpenCode missing-token exit now prevents automatic retry.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/ai/opencode.nix"><code>home-manager/ai/opencode.nix:204</code></a><br><a href="../../home-manager/ai/herdr-remote.nix"><code>home-manager/ai/herdr-remote.nix:125</code></a><br><a href="../../home-manager/ai/opencode.nix"><code>home-manager/ai/opencode.nix:214</code></a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Validation limit.</b> No tunnel was restarted, and Cloudflare Access configuration/logs were not available in this review.</p></details></article><article class="finding" id="AI-007" data-state="Fixed in checkout" data-area="AI / Herdr">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>AI-007 · AI / Herdr</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#AI-007">OpenCode global instructions contradict the repository and active tool profile</a></h3>
+      <p>The no-flakes example now says two independent flakes. Memory instructions are conditional on available tools because an unmanaged ~/.local/bin/opencode wrapper disables several declared MCP servers.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/ai/opencode.nix"><code>home-manager/ai/opencode.nix:111</code></a><br><a href="../../home-manager/ai/opencode.nix"><code>home-manager/ai/opencode.nix:98</code></a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Next step.</b> Make the mutable lightweight wrapper an explicitly named managed profile if it is still wanted; otherwise retire it deliberately.</p><p><b>Validation limit.</b> The unmanaged wrapper was inspected read-only and retained; the effective MCP catalogue may still differ between CLI and web launches.</p></details></article><article class="finding" id="AI-008" data-state="Fixed in checkout" data-area="AI / Herdr">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>AI-008 · AI / Herdr</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#AI-008">OpenCode session picker leaks shell traps and temporary files</a></h3>
+      <p>The picker runs in a function subshell, scopes signal/EXIT traps, stops on a failed session-list pipeline, and always removes its temporary file. Fixtures cover success, cancellation, failed listing, and parent trap preservation.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/ai/opencode.nix"><code>home-manager/ai/opencode.nix:28</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="AI-009" data-state="Fixed in checkout" data-area="AI / Herdr">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>AI-009 · AI / Herdr</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#AI-009">ARC Jira helper confuses preapproval with tool availability</a></h3>
+      <p>The helper now disables built-in tools with --tools &quot;&quot; and accurately documents that --allowedTools preapproves named MCP calls rather than removing every other advertised Atlassian tool.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/ai/bin/herdr-arc"><code>home-manager/ai/bin/herdr-arc:109</code></a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Validation limit.</b> Other Atlassian MCP tools remain advertised; no live model/MCP permission test was performed.</p></details></article><article class="finding" id="CI-01" data-state="Fixed in checkout" data-area="Repository / docs">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>CI-01 · Repository / docs</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#CI-01">Timestamp tags can collide and shared concurrency can discard pushes</a></h3>
+      <p>Minute-resolution tag names collide for rapid pushes even if jobs run sequentially. GitHub concurrency keeps one pending run by default. Tags now include seconds, run ID and attempt, use the event commit explicitly, and have no shared pending slot. They identify source snapshots, not machine deployments.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../.github/workflows/tag_main.yml"><code>.github/workflows/tag_main.yml:1</code></a><br><a href="https://docs.github.com/en/actions/concepts/workflows-and-actions/concurrency" rel="noreferrer">GitHub Actions concurrency</a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Next step.</b> No Actions runs were returned by the repository API. A local bare-remote fixture verifies two pushes and a rerun create three tags on the expected commit; nothing was pushed to GitHub.</p></details></article><article class="finding" id="DOC-02" data-state="Fixed in checkout" data-area="Repository / docs">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>DOC-02 · Repository / docs</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#DOC-02">Home Manager bootstrap uses the wrong CLI operation and an unpinned reference</a></h3>
+      <p>Initial setup now builds this flake’s locked activationPackage and explicitly runs that package’s activate script. Paths match ~/source/personal. Instructions include the user decryption identity and distinguish dry evaluation from actual compilation/activation.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/README.md"><code>home-manager/README.md:16</code></a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Next step.</b> The activation package evaluates successfully. Fresh installation and activation were not executed on the live laptop.</p></details></article><article class="finding" id="HOME-01" data-state="Partially addressed" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>HOME-01 · Shell / desktop / editor</span><span class="state">Partially addressed</span></div>
+      <h3><a href="#HOME-01">GitHub authentication exposed in update argv</a></h3>
+      <p>Both lock refreshes run as the checkout owner with a 0700 temporary directory and 0600 Nix include. Only the include path enters NIX_CONFIG. Authentication is requested only for -u. The prior sudo argv credential exposure and unnecessary root-owned lock creation are eliminated. Both actual /etc/nixos directory and lock are user-owned. A separate full retained sudo-journal scan found 212 records containing the credential argument (June 5–November 6 UTC); no values were copied.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/cli/dotfiles/update"><code>home-manager/cli/dotfiles/update:78</code></a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Next step.</b> Rotate the affected GitHub credential and review access to retained logs/backups. The code change prevents future argv leakage but does not invalidate credentials already recorded. Do not erase audit records as a substitute for rotation.</p></details></article><article class="finding" id="HOME-02" data-state="Fixed in checkout" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>HOME-02 · Shell / desktop / editor</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#HOME-02">Worktree validation required activation-oriented workflow</a></h3>
+      <p>Added -n/--dry-run, --system-flake PATH and --home-flake PATH. Dry mode selects current hostname and nelson, runs both dry builds without sudo/activation and with both no-write-lock-file and no-update-lock-file. -u/-n together is an explicit error.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/cli/dotfiles/update"><code>home-manager/cli/dotfiles/update:57</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="HOME-03" data-state="Fixed in checkout" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>HOME-03 · Shell / desktop / editor</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#HOME-03">Nix editor saves used a formatter contrary to repository policy</a></h3>
+      <p>Current nvf ab3159a defaults to Alejandra. Explicit nixfmt selection aligns format-on-save with repository RFC style.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/neovim/nvf.nix"><code>home-manager/neovim/nvf.nix:72</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="HOME-04" data-state="Fixed in checkout" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>HOME-04 · Shell / desktop / editor</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#HOME-04">First format-on-save toggle did not disable formatting</a></h3>
+      <p>Current nvf toggle stores false to disable, but its callbacks treat true as disabled. Override interprets a non-nil buffer value directly, otherwise inherits global. One synchronous on-save phase avoids post-save buffer rewrites. Removal condition and exact pinned source location are documented.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/neovim/nvf.nix"><code>home-manager/neovim/nvf.nix:37</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="HOME-08" data-state="Fixed in checkout" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>HOME-08 · Shell / desktop / editor</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#HOME-08">Transient Nix shell helper echoed command secrets</a></h3>
+      <p>Removed unconditional set -x; command arguments no longer get duplicated into shell output by nsr.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/cli/bin/nsr"><code>home-manager/cli/bin/nsr:41</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="HOME-13" data-state="Follow-up" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>HOME-13 · Shell / desktop / editor</span><span class="state">Follow-up</span></div>
+      <h3><a href="#HOME-13">Broad worktree direnv trust executes future checkout content</a></h3>
+      <p>Every .envrc beneath ~/source/worktrees is auto-authorized, including new branch content. This combines with agent worktree setup and may be intentional.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/cli/zsh.nix"><code>home-manager/cli/zsh.nix:94</code></a></p>
+      <p><b>Review status.</b> decision</p><p><b>Next step.</b> Prefer per-content direnv allow for external PRs; if retaining prefix trust, document that all branches in that subtree are trusted executable input. Keep task-specific cloud/Kubernetes credentials separate.</p></details></article><article class="finding" id="HOME-14" data-state="Follow-up" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>HOME-14 · Shell / desktop / editor</span><span class="state">Follow-up</span></div>
+      <h3><a href="#HOME-14">Clipboard retention has no visible private/delete controls</a></h3>
+      <p>200 history entries and persistent cache; cache-size=10 is a read-time MiB threshold, not ten entries or an always-enforced disk cap. Private mode, clear and delete UI controls are hidden. Clipboard payload was not read.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/gnome/extensions_clipboard-indicator.nix"><code>home-manager/gnome/extensions_clipboard-indicator.nix:23</code></a></p>
+      <p><b>Review status.</b> decision</p><p><b>Next step.</b> Make private mode and clear/delete controls reachable, then test retention with harmless markers; do not erase existing clipboard data implicitly.</p></details></article><article class="finding" id="HOME-15" data-state="Follow-up" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>HOME-15 · Shell / desktop / editor</span><span class="state">Follow-up</span></div>
+      <h3><a href="#HOME-15">Chrome bypasses the GNOME secret store</a></h3>
+      <p>The configured basic backend avoids desktop-keyring integration. System policy disables Chrome password saving; no browser profile/password/cookie records were inspected.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/gui/chrome.nix"><code>home-manager/gui/chrome.nix:40</code></a></p>
+      <p><b>Review status.</b> decision</p><p><b>Next step.</b> Trial automatic libsecret integration in a temporary profile before migrating the real profile; confirm existing signed-in sessions rather than changing the backend blindly.</p></details></article><article class="finding" id="SYS-02" data-state="Fixed in checkout" data-area="NixOS">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>SYS-02 · NixOS</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#SYS-02">S3 mount dispatches to the wrong helper</a></h3>
+      <p>Current s3fs.mount and automount are failed. Journal repeats fsconfig() failed: fuse: Unknown parameter url. Absolute binary path in fuse.* type cannot find the intended helper. fsType=s3fs selects installed mount.s3fs; cache directory is explicitly private.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/profiles/s3fs.nix"><code>nixos/profiles/s3fs.nix:21</code></a></p>
+      <p><b>Review status.</b> fixed; activation verification pending</p><p><b>Next step.</b> After an approved system activation, verify the mount with intended read-only bucket access. No mount or cloud request performed during review.</p></details></article><article class="finding" id="SYS-03" data-state="Fixed in checkout" data-area="NixOS">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>SYS-03 · NixOS</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#SYS-03">First-install procedure cannot use standalone profile interface</a></h3>
+      <p>README supplied a module requiring disko to its standalone CLI, created an installed symlink that retained /mnt, and omitted target secrets. Rewritten around the locked disko input and selected NixOS flake host, target-relative link, encrypted secrets and authorized host identity.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/README.md"><code>nixos/README.md:49</code></a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Next step.</b> Installer scripts were evaluated and inspected for target device identity; destructive steps were not executed.</p></details></article><article class="finding" id="SYS-04" data-state="Fixed in checkout" data-area="NixOS">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>SYS-04 · NixOS</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#SYS-04">kmscon does not select its advertised Nerd Font</a></h3>
+      <p>Font package installation alone does not select kmscon family; its commented fonts option is removed in pinned NixOS module. Replaced with services.kmscon.config.font-name and preserved font package.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/profiles/console.nix"><code>nixos/profiles/console.nix:11</code></a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Next step.</b> Verify visual console rendering after activation; both host evaluations select the intended family.</p></details></article><article class="finding" id="SYS-05" data-state="Fixed in checkout" data-area="NixOS">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>SYS-05 · NixOS</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#SYS-05">NVMe APST settings do not exist in installed TLP</a></h3>
+      <p>Installed TLP scripts have no consumers for NVME_APST_* despite the variables appearing in tlp.conf. Removed four inert settings; comments distinguish kernel APST from PCI runtime PM and avoid unmeasured power claims.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/profiles/laptop_power.nix"><code>nixos/profiles/laptop_power.nix:61</code></a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Next step.</b> TLP disk-specific list defaults to nvme0n1/sda; if tuning both NVMe disks, use verified device identities and measure actual runtime PM.</p></details></article><article class="finding" id="SYS-06" data-state="Follow-up" data-area="NixOS">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>SYS-06 · NixOS</span><span class="state">Follow-up</span></div>
+      <h3><a href="#SYS-06">Passwordless Nix is root-equivalent</a></h3>
+      <p>Unrestricted sudo nix can execute arbitrary commands and nixos-rebuild can activate caller-selected configuration. Corrected comments and docs that implied the allowlist was a security boundary. Ten-hour sudo authentication cache also remains unchanged.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/profiles/shared.nix"><code>nixos/profiles/shared.nix:37</code></a></p>
+      <p><b>Review status.</b> policy retained, documentation corrected</p><p><b>Next step.</b> If an authentication boundary is wanted, keep unprivileged build/evaluation and require authenticated activation; a wrapper over user-writable config cannot provide this boundary.</p></details></article><article class="finding" id="SYS-07" data-state="Follow-up" data-area="NixOS">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>SYS-07 · NixOS</span><span class="state">Follow-up</span></div>
+      <h3><a href="#SYS-07">SSH is globally reachable with password-capable authentication</a></h3>
+      <p>Both evaluations enable SSH openFirewall, PasswordAuthentication, and KbdInteractiveAuthentication. Runtime service listens on all IPv4/IPv6 interfaces. No declared authorized keys verified.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/profiles/shared.nix"><code>nixos/profiles/shared.nix:100</code></a></p>
+      <p><b>Review status.</b> open policy decision</p><p><b>Next step.</b> Provision and prove a working key first; then decide whether SSH should be key-only and reachable only on tailscale0. Do not change access policy blindly.</p></details></article><article class="finding" id="SYS-08" data-state="Follow-up" data-area="NixOS">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>SYS-08 · NixOS</span><span class="state">Follow-up</span></div>
+      <h3><a href="#SYS-08">TPM unlock lacks verified boot authenticity</a></h3>
+      <p>bootctl shows Secure Boot disabled in setup mode, no measured UKI/OS. Enrollment metadata not inspected. README no longer offers blind PCR 0+7 enrollment or a numeric NVMe target.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/README.md"><code>nixos/README.md:104</code></a></p>
+      <p><b>Review status.</b> open policy decision; documentation corrected</p><p><b>Next step.</b> Verify recovery key and enrolled policy, then plan measured Secure Boot or interactive TPM PIN/FIDO2 according to desired threat model.</p></details></article><article class="finding" id="SYS-09" data-state="Follow-up" data-area="NixOS">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>SYS-09 · NixOS</span><span class="state">Follow-up</span></div>
+      <h3><a href="#SYS-09">No declared off-device mutable-data backup or scrub</a></h3>
+      <p>No backup job was found in repository; Btrfs autoScrub evaluates false for both hosts. Generation retention restores configuration/packages but not home databases, documents, or recovery identities.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/profiles/x86_64.nix"><code>nixos/profiles/x86_64.nix:80</code></a></p>
+      <p><b>Review status.</b> open</p><p><b>Next step.</b> Document existing backup coverage first, then add tested encrypted off-device backup and monthly scrub with laptop AC/IO constraints and visible failure notification.</p></details></article><article class="finding" id="SYS-10" data-state="Follow-up" data-area="NixOS">
+      <div class="meta"><span class="badge P2">P2</span>
+      <span>SYS-10 · NixOS</span><span class="state">Follow-up</span></div>
+      <h3><a href="#SYS-10">Hardware errors persist with i915 fallback</a></h3>
+      <p>Current boot contains UCSI PPM initialization timeout, ACPI unresolved ECUP methods, and i915 atomic update/ACT errors. These do not by themselves establish a full GPU freeze or user-visible failure. i915 is loaded; xe is not.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/machines/lg-gram-pro-17-2025.nix"><code>nixos/machines/lg-gram-pro-17-2025.nix:71</code></a></p>
+      <p><b>Review status.</b> open runtime triage</p><p><b>Next step.</b> Correlate with dock/display/suspend symptoms, compare cold boot with/without peripherals and known-good generation, then check firmware manually. Keep bootable kernel/driver fallback protected from cleanup.</p></details></article><article class="finding" id="AI-010" data-state="Fixed in checkout" data-area="AI / Herdr">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>AI-010 · AI / Herdr</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#AI-010">Herdr shortcut reference advertises an optional disabled plugin</a></h3>
+      <p>The Ctrl-Shift-A entry now states that herdr-projects must be enabled. Runtime registration has herdr-plus enabled and herdr-projects disabled.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/ai/dotfiles/herdr-usage.txt"><code>home-manager/ai/dotfiles/herdr-usage.txt:34</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="AI-011" data-state="Follow-up" data-area="AI / Herdr">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>AI-011 · AI / Herdr</span><span class="state">Follow-up</span></div>
+      <h3><a href="#AI-011">Codex native Herdr session identity hooks are absent</a></h3>
+      <p>~/.codex/herdr-agent-state.sh and ~/.codex/hooks.json are absent, while the configured launcher starts Codex in Herdr. Basic detection works independently, but native identity/restore support is not provisioned.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/ai/codex.nix"><code>home-manager/ai/codex.nix:10</code></a></p>
+      <p><b>Review status.</b> recommendation</p><p><b>Next step.</b> Provision the version-matched integration with the supported installer or declarative hook reconciliation, then validate in an isolated session. Do not restart the live Herdr server for this.</p><p><b>Validation limit.</b> The installed Herdr skill and current official integration docs were consulted; no hook trust or runtime client settings were changed.</p></details></article><article class="finding" id="AI-012" data-state="Follow-up" data-area="AI / Herdr">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>AI-012 · AI / Herdr</span><span class="state">Follow-up</span></div>
+      <h3><a href="#AI-012">Two relay stacks have different and incomplete activation paths</a></h3>
+      <p>The loopback herdr-remote relay is active with no tunnel enabled. Mobile relay is not registered, its service has no journal entries, and an existing cache directory triggers the fail-safe installer guard. ~/.config/herdr-remote/secrets.env is absent.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/ai/herdr.nix"><code>home-manager/ai/herdr.nix:291</code></a><br><a href="../../home-manager/ai/herdr-remote.nix"><code>home-manager/ai/herdr-remote.nix:72</code></a></p>
+      <p><b>Review status.</b> recommendation</p><p><b>Next step.</b> Choose the remote/mobile stack needed for the actual workflow, package its runtime/service completely, and document one health check and authentication owner.</p><p><b>Validation limit.</b> No mobile setup, migration, network exposure, or secret provisioning was performed; a successful Home Manager build is not evidence of working remote access.</p></details></article><article class="finding" id="AI-013" data-state="Follow-up" data-area="AI / Herdr">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>AI-013 · AI / Herdr</span><span class="state">Follow-up</span></div>
+      <h3><a href="#AI-013">Always-on agent dashboards consume laptop resources even without a UI</a></h3>
+      <p>At one snapshot Paperclip used 595,615,744 bytes in its service cgroup; herdr-remote used 25,501,696 bytes and about 270 CPU seconds since its Nov 3 start. This is measured residency/work, not proof of a leak.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/ai/paperclip.nix"><code>home-manager/ai/paperclip.nix:65</code></a><br><a href="../../home-manager/ai/herdr-remote.nix"><code>home-manager/ai/herdr-remote.nix:86</code></a></p>
+      <p><b>Review status.</b> recommendation</p><p><b>Next step.</b> If dashboards are used occasionally, make their start explicit or adopt a supported on-demand startup path; measure again under comparable workload before changing polling.</p><p><b>Validation limit.</b> Current usage can vary and includes child processes. Services were left running.</p></details></article><article class="finding" id="DOC-01" data-state="Fixed in checkout" data-area="Repository / docs">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>DOC-01 · Repository / docs</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#DOC-01">Review guidance mixes obsolete paths, behavior and change narratives</a></h3>
+      <p>All three AGENTS guides now prohibit history in comments except active bug workarounds. Maintained modules/scripts explain current purpose and non-obvious constraints. Root/user docs match feature categories, optional Herdr Projects, actual ARC menu actions, dry-run validation and present shortcut behavior. Archived evidence and the dedicated changelog remain intact.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../AGENTS.md"><code>AGENTS.md:29</code></a><br><a href="../../home-manager/doc/TOOLING-REFERENCE.md"><code>home-manager/doc/TOOLING-REFERENCE.md:1</code></a></p>
+      <p><b>Review status.</b> fixed</p><p><b>Next step.</b> Keep current intent in source comments; retain affected version/failure/removal conditions for bug workarounds. JSON, lockfiles, scalar configs and binaries retain their valid formats.</p></details></article><article class="finding" id="HOME-05" data-state="Fixed in checkout" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>HOME-05 · Shell / desktop / editor</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#HOME-05">DNS diagnostic function overwrote PATH and mishandled aliases/IPv6</a></h3>
+      <p>Zsh local path is tied to PATH; renaming to request_path preserves subprocess lookup. DNS answer parsing ignores CNAME targets, deduplicates A/AAAA addresses and brackets IPv6 in curl --resolve.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/cli/zsh.nix"><code>home-manager/cli/zsh.nix:406</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="HOME-06" data-state="Fixed in checkout" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>HOME-06 · Shell / desktop / editor</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#HOME-06">Bulk replacement interpreted leading-dash text as sd flags</a></h3>
+      <p>sd now receives an option terminator; batching files avoids one sd process per file. Existing NUL-delimited path safety is preserved. No matches retain ripgrep nonzero exit semantics.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/cli/bin/rgreplace"><code>home-manager/cli/bin/rgreplace:44</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="HOME-07" data-state="Fixed in checkout" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>HOME-07 · Shell / desktop / editor</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#HOME-07">Notes multi-selection collapsed into a single filename</a></h3>
+      <p>Picker selects one note using NUL-delimited filenames, preserving spaces/newlines and returning on cancellation. Empty notes directories do not invoke the editor.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/cli/dotfiles/n"><code>home-manager/cli/dotfiles/n:9</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="HOME-09" data-state="Fixed in checkout" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>HOME-09 · Shell / desktop / editor</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#HOME-09">Screenshot launcher could poll forever and matched other users</a></h3>
+      <p>Bounded termination wait to 100 intervals of 50 ms and constrained pkill/pgrep to current UID. Stuck process exits with clear error instead of unbounded background polling. Concurrent screenshot requests may still replace one another by design.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/gui/flameshot.nix"><code>home-manager/gui/flameshot.nix:19</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="HOME-10" data-state="Fixed in checkout" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>HOME-10 · Shell / desktop / editor</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#HOME-10">Ignored dconf keys and misleading comments</a></h3>
+      <p>Removed message-tray key from wm schema and screenshot key from media-keys schema; valid shell keybindings remain. Corrected AC suspend duration, clipboard cache units and display behavior, and Unblank AC-only behavior against installed schemas/code.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/gnome/gnome.nix"><code>home-manager/gnome/gnome.nix:44</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="HOME-11" data-state="Fixed in checkout" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>HOME-11 · Shell / desktop / editor</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#HOME-11">Disabled applications retained launch shortcuts</a></h3>
+      <p>Firefox and Telegram binding rows are optional commented entries alongside disabled modules/packages, preserving them for intentional enablement.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/gnome/dotfiles/shortcuts.conf"><code>home-manager/gnome/dotfiles/shortcuts.conf:8</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="HOME-12" data-state="Fixed in checkout" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>HOME-12 · Shell / desktop / editor</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#HOME-12">Slack runtime-directory fallback used a shared /tmp pathname</a></h3>
+      <p>Fallback uses XDG_CACHE_HOME or the user home cache, creating the leaf with mode 0700. Normal graphical sessions keep XDG_RUNTIME_DIR cache behavior.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/gui/slack.nix"><code>home-manager/gui/slack.nix:46</code></a></p>
+      <p><b>Review status.</b> fixed</p></details></article><article class="finding" id="HOME-16" data-state="Follow-up" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>HOME-16 · Shell / desktop / editor</span><span class="state">Follow-up</span></div>
+      <h3><a href="#HOME-16">Browser and Electron tuning spends background resources without measurements</a></h3>
+      <p>Chrome, ChatGPT and Slack request unthrottled background timers/priority; Slack and ChatGPT request 8GiB and 4GiB per-V8-heap old-space limits. These are not whole-app caps or evidence flags are honored. Current process snapshot showed zero memory-pressure averages, so no current pressure finding is claimed.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/gui/chrome.nix"><code>home-manager/gui/chrome.nix:55</code></a></p>
+      <p><b>Review status.</b> measure</p><p><b>Next step.</b> Compare idle CPU, battery draw and task-switch latency with normal throttling per application. Preserve active agent task responsiveness, and reduce broad browser background work first if measurements justify it.</p></details></article><article class="finding" id="HOME-17" data-state="Follow-up" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>HOME-17 · Shell / desktop / editor</span><span class="state">Follow-up</span></div>
+      <h3><a href="#HOME-17">GNOME extension compatibility validation is disabled globally</a></h3>
+      <p>The shell permits extensions that do not declare compatibility. Retained logs show stacking/allocation assertions and extension disposal errors, but no causal attribution to this setting is established.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/gnome/gnome.nix"><code>home-manager/gnome/gnome.nix:157</code></a></p>
+      <p><b>Review status.</b> decision</p><p><b>Next step.</b> When diagnosing shell glitches, test extensions individually and pin compatible packages. Avoid toggling all extensions during active work.</p></details></article><article class="finding" id="HOME-18" data-state="Follow-up" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>HOME-18 · Shell / desktop / editor</span><span class="state">Follow-up</span></div>
+      <h3><a href="#HOME-18">Independent switches can leave a mixed generation after user build failure</a></h3>
+      <p>Dry mode makes review easy, but normal switch still activates system before attempting user activation. The two flakes remain intentionally independent.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/cli/dotfiles/update"><code>home-manager/cli/dotfiles/update:107</code></a></p>
+      <p><b>Review status.</b> open</p><p><b>Next step.</b> For high-risk changes, complete real no-activation builds of both outputs before switching. Dry-run proves evaluation/planning only, not build success; even prebuilds cannot make two activations atomic.</p></details></article><article class="finding" id="HOME-19" data-state="Follow-up" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>HOME-19 · Shell / desktop / editor</span><span class="state">Follow-up</span></div>
+      <h3><a href="#HOME-19">Terraform fallback uses remote latest resolution</a></h3>
+      <p>Global tfenv fallback is latest. Projects without an exact version may incur network resolution and version drift; mise and tfenv are both configured.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/cli/dotfiles/terraform-version"><code>home-manager/cli/dotfiles/terraform-version:1</code></a></p>
+      <p><b>Review status.</b> open</p><p><b>Next step.</b> Put exact Terraform versions in each project and choose one version manager per project before using parallel worktrees.</p></details></article><article class="finding" id="HOME-20" data-state="Follow-up" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>HOME-20 · Shell / desktop / editor</span><span class="state">Follow-up</span></div>
+      <h3><a href="#HOME-20">Debugger controls do not provide project launch adapters</a></h3>
+      <p>Editor enables DAP/UI but this repository does not declare language adapters or project launch configurations.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/neovim/nvf.nix"><code>home-manager/neovim/nvf.nix:54</code></a></p>
+      <p><b>Review status.</b> open</p><p><b>Next step.</b> Enable only the adapters required by actual projects and document launch/attach targets. Root updated cheatsheet prerequisite.</p></details></article><article class="finding" id="HOME-21" data-state="Follow-up" data-area="Shell / desktop / editor">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>HOME-21 · Shell / desktop / editor</span><span class="state">Follow-up</span></div>
+      <h3><a href="#HOME-21">AWS selections are recorded but not restored at new shell startup</a></h3>
+      <p>ap/ar write global sticky files and source them only in the invoking shell. New shells do not source those files in this configuration, so comments now say record selection rather than promise persistence.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../home-manager/cli/zsh.nix"><code>home-manager/cli/zsh.nix:312</code></a></p>
+      <p><b>Review status.</b> open</p><p><b>Next step.</b> Prefer per-worktree environment selection rather than automatically restoring a global cloud identity into every parallel agent task.</p></details></article><article class="finding" id="SYS-11" data-state="Follow-up" data-area="NixOS">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>SYS-11 · NixOS</span><span class="state">Follow-up</span></div>
+      <h3><a href="#SYS-11">Power and Chrome policies trade battery life for responsiveness</a></h3>
+      <p>USB autosuspend and Wi-Fi power saving are disabled; Chrome Battery Saver and intensive background timer throttling are disabled. Current CPU uses intel_pstate powersave with performance EPP on AC; platform_profile interface is absent.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/profiles/chrome-policies.nix"><code>nixos/profiles/chrome-policies.nix:44</code></a></p>
+      <p><b>Review status.</b> documented; behavior retained</p><p><b>Next step.</b> Benchmark idle/background-tab and foreground workloads before tuning. Consider default background throttling/targeted exemptions and USB denylist after validating problematic devices.</p></details></article><article class="finding" id="SYS-12" data-state="Follow-up" data-area="NixOS">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>SYS-12 · NixOS</span><span class="state">Follow-up</span></div>
+      <h3><a href="#SYS-12">One concurrent derivation can still exhaust the 8 GiB host</a></h3>
+      <p>max-jobs=1 prevents multiple simultaneous derivations but leaves per-derivation cores at default. No current runtime data from 2022 physical host.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/machines/lg-gram-14-2022.nix"><code>nixos/machines/lg-gram-14-2022.nix:45</code></a></p>
+      <p><b>Review status.</b> open</p><p><b>Next step.</b> If heavy builds show OOM, cap per-derivation cores or delegate builds to the larger machine; avoid an arbitrary limit without measurements.</p></details></article><article class="finding" id="SYS-13" data-state="Partially addressed" data-area="NixOS">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>SYS-13 · NixOS</span><span class="state">Partially addressed</span></div>
+      <h3><a href="#SYS-13">Factorio pin requires a privately provisioned archive</a></h3>
+      <p>Pin preserves expected version/hash but cold-cache builds still require licensed source. Replaced credential-bearing URL/CLI example with private credential-file/local-archive guidance and removed deprecated pkgs.system accessor.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/profiles/factorio.nix"><code>nixos/profiles/factorio.nix:3</code></a></p>
+      <p><b>Review status.</b> documentation fixed; recovery dependency retained</p><p><b>Next step.</b> Retain licensed archive in appropriate private recovery storage or cache; never commit credentials or expose them via eval/argv.</p></details></article><article class="finding" id="SYS-14" data-state="Fixed in checkout" data-area="NixOS">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>SYS-14 · NixOS</span><span class="state">Fixed in checkout</span></div>
+      <h3><a href="#SYS-14">Boot-logo recut fails on portrait input and overwrites output during encoding</a></h3>
+      <p>Scale-by-height could create an image narrower than the requested crop. New scale covers both dimensions; encode finishes in a temporary sibling directory before atomic replacement. Help now returns success.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/bootlogo/make-loop.sh"><code>nixos/bootlogo/make-loop.sh:58</code></a></p>
+      <p><b>Review status.</b> fixed and fixture-tested</p><p><b>Next step.</b> Portrait/square/landscape fixtures, failed-input preservation, shellcheck and Bash syntax all passed; tracked loop.webm untouched.</p></details></article><article class="finding" id="SYS-15" data-state="Follow-up" data-area="NixOS">
+      <div class="meta"><span class="badge P3">P3</span>
+      <span>SYS-15 · NixOS</span><span class="state">Follow-up</span></div>
+      <h3><a href="#SYS-15">Tailnet interface trusts all peer traffic that reaches it</a></h3>
+      <p>tailscale0 is trusted and bypasses host firewall; KDE/Spotify discovery ports are globally open. No tailnet ACL/grant administration was inspected.</p>
+      <details><summary>Evidence and next step</summary><p class="references"><a href="../../nixos/profiles/tailscale.nix"><code>nixos/profiles/tailscale.nix:16</code></a></p>
+      <p><b>Review status.</b> policy retained</p><p><b>Next step.</b> Verify grants for guests/less-trusted devices; restrict per service/interface if blanket trust is not intended.</p></details></article></section>
+<section id="logs"><h2>What the logs show</h2><p>Retained system journals cover 129 boots from June through November. The Herdr tunnel’s 203,903 scheduled restarts are historical: its current configuration is already opt-in, and current relevant services showed zero restarts. WorkIQ’s repeated aborts are a current reproduced packaging defect. Desktop warnings are evidence for targeted triage, not proof that one extension or power setting caused them.</p>
+<p>No accepted/failed SSH-login markers appeared in the retained auth-facility scan. Empty relay audit logs and transport diagnostics do not establish who accessed a service. Remote access audit trails were unavailable.</p><details><summary>System, authentication and login records</summary><pre>{
+  &quot;host&quot;: &quot;lg-gram-pro-17-2025&quot;,
+  &quot;retained_boots&quot;: 129,
+  &quot;journal_size&quot;: &quot;4 GiB&quot;,
+  &quot;retained_boot_inventory_range_local&quot;: &quot;2026-06-04 through 2026-11-05&quot;,
+  &quot;error_scan&quot;: {
+    &quot;filter&quot;: &quot;journalctl -p 0..3, all readable retained journals (includes user journals)&quot;,
+    &quot;entries&quot;: 43525,
+    &quot;first_utc&quot;: &quot;2026-06-04T21:43:12.873283+00:00&quot;,
+    &quot;last_utc&quot;: &quot;2026-11-06T05:47:05.121874+00:00&quot;,
+    &quot;top_units&quot;: {
+      &quot;user@1000.service&quot;: 26421,
+      &quot;kernel&quot;: 4831,
+      &quot;user@60578.service&quot;: 4323,
+      &quot;dbus-broker.service&quot;: 3456,
+      &quot;bluetooth.service&quot;: 1033,
+      &quot;systemd-coredump&quot;: 204,
+      &quot;s3fs.mount&quot;: 140
+    }
+  },
+  &quot;auth_scan&quot;: {
+    &quot;filter&quot;: &quot;journalctl SYSLOG_FACILITY=4 SYSLOG_FACILITY=10, all retained records&quot;,
+    &quot;entries&quot;: 11740,
+    &quot;first_utc&quot;: &quot;2026-06-04T22:56:39.987809+00:00&quot;,
+    &quot;last_utc&quot;: &quot;2026-11-06T05:50:19.063735+00:00&quot;,
+    &quot;sshd_records&quot;: 393,
+    &quot;sshd_listening_messages&quot;: 272,
+    &quot;accepted_or_failed_ssh_markers&quot;: 0,
+    &quot;gdm_authentication_failures&quot;: 196,
+    &quot;sudo_authentication_failures&quot;: 4,
+    &quot;sudo_incorrect_password_messages&quot;: 2,
+    &quot;sudo_not_allowed_messages&quot;: 1,
+    &quot;interpretation&quot;: &quot;Counts are message categories, not unique incidents. No conclusion of intrusion; absence of SSH login markers is not proof of no access.&quot;
+  },
+  &quot;wtmp&quot;: {
+    &quot;begin&quot;: &quot;2025-09-05&quot;,
+    &quot;session_records&quot;: 731,
+    &quot;boot_records&quot;: 387,
+    &quot;pts_sessions&quot;: 0
+  },
+  &quot;unreadable&quot;: [
+    &quot;/var/log/btmp&quot;,
+    &quot;/var/log/boot.log&quot;
+  ],
+  &quot;empty&quot;: [
+    &quot;/var/log/lastlog&quot;,
+    &quot;/var/log/lastlog.migrated&quot;
+  ],
+  &quot;boundaries&quot;: &quot;No remote 2022 logs, remote Home Assistant, cloud audit logs, deleted/rotated-away records, or decrypted credentials. No raw auth command lines retained in report.&quot;,
+  &quot;current_failed_units&quot;: [
+    &quot;s3fs.mount&quot;,
+    &quot;s3fs.automount&quot;
+  ],
+  &quot;boot_performance_seconds&quot;: {
+    &quot;firmware&quot;: 9.771,
+    &quot;loader&quot;: 6.047,
+    &quot;kernel&quot;: 0.702,
+    &quot;initrd&quot;: 3.046,
+    &quot;userspace&quot;: 8.957,
+    &quot;graphical_target_userspace&quot;: 8.567,
+    &quot;total&quot;: 28.524
+  },
+  &quot;performance_interpretation&quot;: &quot;No evidence of a current 20+ second userspace splash regression; retain low repaint frequency. Per-unit blame is overlapping time, not additive CPU cost.&quot;
+}</pre></details><details><summary>Herdr, ARC, relays, OpenCode, OpenRig and WorkIQ</summary><pre>{
+  &quot;boundaries&quot;: &quot;Read all retained records available to the current user for the named journal selectors, plus full discovered local operational log files. Did not read secrets.env/token files, prompt/session transcripts, browser cookies, or database payloads; did not query remote hosts, Cloudflare Access APIs, or inaccessible logs. Aggregate regex categories overlap and are not unique errors or access requests.&quot;,
+  &quot;journals&quot;: [
+    {
+      &quot;selector&quot;: &quot;--user -u herdr-remote-relay.service&quot;,
+      &quot;entries&quot;: 276,
+      &quot;first&quot;: &quot;2026-09-28 14:30:40 PDT&quot;,
+      &quot;last&quot;: &quot;2026-11-03 17:46:30 PST&quot;
+    },
+    {
+      &quot;selector&quot;: &quot;--user -u herdr-remote-tunnel.service&quot;,
+      &quot;entries&quot;: 1018904,
+      &quot;first&quot;: &quot;2026-09-28 14:30:40 PDT&quot;,
+      &quot;last&quot;: &quot;2026-10-29 20:22:23 PDT&quot;,
+      &quot;scheduled_restarts&quot;: 203903,
+      &quot;state&quot;: &quot;retry storm is historical; current repo already opt-in with no-retry missing-token handling&quot;
+    },
+    {
+      &quot;selector&quot;: &quot;--user -u herdr-mobile-relay.service&quot;,
+      &quot;entries&quot;: 0
+    },
+    {
+      &quot;selector&quot;: &quot;--user -u opencode-web.service&quot;,
+      &quot;entries&quot;: 2519,
+      &quot;first&quot;: &quot;2026-06-04 15:56:39 PDT&quot;,
+      &quot;last&quot;: &quot;2026-11-05 20:24:30 PST&quot;,
+      &quot;exit_failure_matches&quot;: 26,
+      &quot;permission_matches&quot;: 13
+    },
+    {
+      &quot;selector&quot;: &quot;--user -u opencode-web-tunnel.service&quot;,
+      &quot;entries&quot;: 44384,
+      &quot;first&quot;: &quot;2026-07-19 16:48:13 PDT&quot;,
+      &quot;last&quot;: &quot;2026-11-05 20:24:32 PST&quot;,
+      &quot;scheduled_restarts&quot;: 237,
+      &quot;missing_token_messages&quot;: 77,
+      &quot;quic_idle_timeout_matches&quot;: 1871,
+      &quot;status_404_matches&quot;: 96
+    },
+    {
+      &quot;selector&quot;: &quot;--user -u paperclipai.service&quot;,
+      &quot;entries&quot;: 13456,
+      &quot;first&quot;: &quot;2026-10-03 19:05:57 PDT&quot;,
+      &quot;last&quot;: &quot;2026-11-05 21:18:09 PST&quot;,
+      &quot;scheduled_restarts&quot;: 158
+    },
+    {
+      &quot;selector&quot;: &quot;-t herdr-arc&quot;,
+      &quot;entries&quot;: 447,
+      &quot;first&quot;: &quot;2026-10-30 17:26:05 PDT&quot;,
+      &quot;last&quot;: &quot;2026-11-05 20:24:02 PST&quot;
+    },
+    {
+      &quot;selector&quot;: &quot;SYSLOG_IDENTIFIER=systemd-coredump filtered to COREDUMP_EXE WorkIQ&quot;,
+      &quot;entries&quot;: 2151,
+      &quot;signal&quot;: &quot;SIGABRT (6)&quot;,
+      &quot;first&quot;: &quot;2026-09-16 08:04:18 PDT&quot;,
+      &quot;last&quot;: &quot;2026-11-05 21:47:05 PST&quot;,
+      &quot;distinct_store_builds&quot;: 4,
+      &quot;nov_5_count&quot;: 142
+    }
+  ],
+  &quot;files&quot;: [
+    {
+      &quot;path&quot;: &quot;~/.config/herdr/herdr-client.log&quot;,
+      &quot;lines&quot;: 626,
+      &quot;bytes&quot;: 76265,
+      &quot;unknown_color_brightblack&quot;: 48
+    },
+    {
+      &quot;path&quot;: &quot;~/.config/herdr/herdr-server.log&quot;,
+      &quot;lines&quot;: 17635,
+      &quot;bytes&quot;: 2705834,
+      &quot;pane_died_unknown_pane_warnings&quot;: 225,
+      &quot;unknown_color_brightblack&quot;: 6
+    },
+    {
+      &quot;path&quot;: &quot;~/.local/state/herdr-remote/log/relay.log&quot;,
+      &quot;lines&quot;: 126,
+      &quot;bytes&quot;: 7854
+    },
+    {
+      &quot;path&quot;: &quot;~/.local/state/herdr-remote/log/audit.log&quot;,
+      &quot;lines&quot;: 0,
+      &quot;bytes&quot;: 0
+    },
+    {
+      &quot;path&quot;: &quot;~/.local/state/herdr-remote/log/activity.json&quot;,
+      &quot;lines&quot;: 1,
+      &quot;bytes&quot;: 1900
+    },
+    {
+      &quot;path&quot;: &quot;~/.openrig/daemon.log&quot;,
+      &quot;lines&quot;: 9,
+      &quot;bytes&quot;: 667,
+      &quot;notes&quot;: &quot;Runtime setup could not write ~/.codex/config.toml; repo mutableSettings now true. No rigs reconciled. Daemon not running at review time.&quot;
+    },
+    {
+      &quot;path&quot;: &quot;~/.local/share/opencode operational logs&quot;,
+      &quot;files&quot;: 14,
+      &quot;lines&quot;: 127213,
+      &quot;bytes&quot;: 26580939,
+      &quot;parseable_severity_lines&quot;: {
+        &quot;INFO&quot;: 2942,
+        &quot;DEBUG&quot;: 9,
+        &quot;ERROR&quot;: 29
+      },
+      &quot;regex_matches&quot;: {
+        &quot;mcp_connection_failure&quot;: 545,
+        &quot;missing_executable&quot;: 24,
+        &quot;timeout&quot;: 902,
+        &quot;auth_denied&quot;: 4,
+        &quot;tls_ssl_error&quot;: 12,
+        &quot;readonly_filesystem&quot;: 1
+      },
+      &quot;note&quot;: &quot;Multiline diagnostics: keyword counts are not distinct incidents.&quot;
+    }
+  ],
+  &quot;live_state&quot;: &quot;Herdr client/server both 0.9.5, protocol 22 compatible, no pending restart. herdr-plus enabled, herdr-projects disabled. herdr-remote-relay/opencode-web/opencode-web-tunnel/paperclipai all active with NRestarts=0 at snapshot. Unknown brightblack color warnings are confined to Oct 30 local time; present config uses reset and no brightblack.&quot;,
+  &quot;limitations&quot;: &quot;Empty relay audit.log and the absence of detailed access events do not prove absence of access. Cloudflare tunnel transport diagnostics are not an authenticated-access audit.&quot;
+}</pre></details><details><summary>Desktop and user-service warnings</summary><pre>{
+  &quot;sources&quot;: [
+    &quot;All retained accessible user journal warning-or-higher records&quot;,
+    &quot;Last seven days accessible user journal warning-or-higher records&quot;,
+    &quot;Current user-systemd failed-unit list&quot;
+  ],
+  &quot;all_retained&quot;: {
+    &quot;start_utc&quot;: &quot;2026-06-04T21:37:26.274318+00:00&quot;,
+    &quot;end_utc&quot;: &quot;2026-11-06T05:47:05.121874+00:00&quot;,
+    &quot;warning_records&quot;: 417746,
+    &quot;gnome_shell_records&quot;: 167988,
+    &quot;coredump_records&quot;: 2386,
+    &quot;workiq_coredump_records&quot;: 2151
+  },
+  &quot;last_7_days&quot;: {
+    &quot;warning_records&quot;: 4687,
+    &quot;gnome_shell_records&quot;: 1682,
+    &quot;pipewire_records&quot;: 318,
+    &quot;media_key_records&quot;: 92,
+    &quot;coredump_records&quot;: 418,
+    &quot;workiq_coredump_records&quot;: 408,
+    &quot;stacking_assertions&quot;: 593,
+    &quot;stage_allocation_assertions&quot;: 432
+  },
+  &quot;failed_user_units&quot;: 0,
+  &quot;limits&quot;: &quot;Counts are log records, not necessarily unique crashes. Warning-only aggregates are not a claim to have inspected all application/access log payloads. AI agent owns Herdr/OpenRig/WorkIQ drilldown; root/system agent own system and access-log coverage. No clipboard contents, browser credential databases, notes or raw command histories inspected.&quot;
+}</pre></details><details><summary>Credential-bearing sudo argument counts (no values)</summary><pre>{
+  &quot;source&quot;: &quot;retained sudo journal; token values never printed or retained&quot;,
+  &quot;records_scanned&quot;: 1826,
+  &quot;credential_argument_records&quot;: 212,
+  &quot;range_utc&quot;: [
+    &quot;2026-06-05T03:29:52.591494+00:00&quot;,
+    &quot;2026-11-06T05:29:56.190303+00:00&quot;
+  ]
+}</pre></details><details><summary>Inaccessible log checks</summary><pre>{
+  &quot;btmp&quot;: {
+    &quot;accessible&quot;: false,
+    &quot;reason&quot;: &quot;sudo -n failed; no password prompt attempted&quot;
+  },
+  &quot;boot_log&quot;: {
+    &quot;accessible&quot;: false,
+    &quot;reason&quot;: &quot;sudo -n failed; no password prompt attempted&quot;
+  }
+}</pre></details><details><summary>Shell workflow counts (read-only Atuin aggregation)</summary><pre>{
+  &quot;source&quot;: &quot;Atuin SQLite, read-only; command arguments and paths omitted&quot;,
+  &quot;records&quot;: 92230,
+  &quot;date_range_utc&quot;: [
+    &quot;2025-09-05T20:50:46.147061+00:00&quot;,
+    &quot;2026-11-06T05:45:55.052244+00:00&quot;
+  ],
+  &quot;command_groups&quot;: {
+    &quot;cd&quot;: 11874,
+    &quot;home-manager&quot;: 338,
+    &quot;git&quot;: 16505,
+    &quot;editor&quot;: 10390,
+    &quot;update&quot;: 714,
+    &quot;nixos-rebuild&quot;: 11,
+    &quot;nix&quot;: 97,
+    &quot;gh&quot;: 24,
+    &quot;worktree&quot;: 100,
+    &quot;z&quot;: 174,
+    &quot;herdr&quot;: 9,
+    &quot;direnv&quot;: 24,
+    &quot;zi&quot;: 2,
+    &quot;mise&quot;: 24
+  },
+  &quot;git_subcommands&quot;: {
+    &quot;pu&quot;: 1705,
+    &quot;diff&quot;: 1156,
+    &quot;add&quot;: 952,
+    &quot;rebase&quot;: 516,
+    &quot;puf&quot;: 209,
+    &quot;co&quot;: 1399,
+    &quot;stash&quot;: 464,
+    &quot;br&quot;: 277,
+    &quot;log&quot;: 208,
+    &quot;branch&quot;: 6,
+    &quot;app&quot;: 6,
+    &quot;pull&quot;: 18,
+    &quot;fetch&quot;: 5,
+    &quot;worktree&quot;: 3,
+    &quot;commit&quot;: 1,
+    &quot;checkout&quot;: 10,
+    &quot;status&quot;: 2,
+    &quot;push&quot;: 58
+  },
+  &quot;nonzero_exit&quot;: {
+    &quot;git&quot;: 1965,
+    &quot;update&quot;: 165,
+    &quot;home-manager&quot;: 66,
+    &quot;editor&quot;: 1029,
+    &quot;cd&quot;: 491,
+    &quot;nixos-rebuild&quot;: 9,
+    &quot;nix&quot;: 49,
+    &quot;gh&quot;: 12,
+    &quot;worktree&quot;: 7,
+    &quot;z&quot;: 15,
+    &quot;herdr&quot;: 2,
+    &quot;direnv&quot;: 7,
+    &quot;mise&quot;: 7
+  },
+  &quot;last_30_days&quot;: {
+    &quot;z&quot;: 36,
+    &quot;cd&quot;: 438,
+    &quot;editor&quot;: 149,
+    &quot;git&quot;: 391,
+    &quot;direnv&quot;: 5,
+    &quot;update&quot;: 46,
+    &quot;mise&quot;: 11,
+    &quot;nix&quot;: 2,
+    &quot;gh&quot;: 1
+  }
+}</pre></details><details><summary>Process and memory-pressure snapshot</summary><pre>{
+  &quot;rss_kib_by_comm&quot;: {
+    &quot;ChatGPT&quot;: {
+      &quot;processes&quot;: 16,
+      &quot;rss_kib_sum&quot;: 3580964
+    },
+    &quot;chrome&quot;: {
+      &quot;processes&quot;: 17,
+      &quot;rss_kib_sum&quot;: 3073864
+    },
+    &quot;slack&quot;: {
+      &quot;processes&quot;: 8,
+      &quot;rss_kib_sum&quot;: 1114224
+    },
+    &quot;herdr&quot;: {
+      &quot;processes&quot;: 2,
+      &quot;rss_kib_sum&quot;: 65788
+    },
+    &quot;gnome-shell&quot;: {
+      &quot;processes&quot;: 1,
+      &quot;rss_kib_sum&quot;: 450524
+    }
+  },
+  &quot;memory_psi_some_avg10_60_300&quot;: [
+    0,
+    0,
+    0
+  ],
+  &quot;memory_psi_full_avg10_60_300&quot;: [
+    0,
+    0,
+    0
+  ],
+  &quot;limits&quot;: &quot;One live snapshot; RSS sums double-count shared pages and are not unique memory use or proof of regressions. No process argv collected.&quot;
+}</pre></details></section>
+<section id="workflow"><h2>Move through parallel work faster</h2><p>The read-only shell-history aggregation contains 1,399 <code>git co</code> and 464 <code>git stash</code> invocations. That suggests frequent context switching; it does not capture GUI or agent worktree usage. The useful next step is making task Spaces and handoffs consistent.</p><div class="grid"><article class="proposal"><h3>Resume a task by Space, not by switching a shared checkout</h3><p>One task/branch/worktree per Herdr Space; agent, test and shell tabs share that task path. Use Ctrl-b then w, or Ctrl-Shift-Up/Down. Use Ctrl-Shift-E for ARC and Ctrl-Shift-G for templates. Projects is optional and currently disabled.</p></article><article class="proposal"><h3>Give each parallel task a concrete handoff</h3><p>Record owner, branch, path, acceptance command, ports and latest tested commit. Assign disjoint files, keep one integration worktree, and merge reviewed branches serially. Avoid two agents editing a lockfile or activating generations concurrently.</p></article><article class="proposal"><h3>Validate the checkout actually under review</h3><p>Run bash home-manager/cli/dotfiles/update -n --system-flake &quot;$PWD/nixos&quot; --home-flake &quot;$PWD/home-manager&quot;. /etc/nixos and ~/.config/home-manager still point at the main checkout, so implicit paths can test the wrong worktree.</p></article><article class="proposal"><h3>Isolate mutable state and credentials</h3><p>Share download caches; separate build outputs, dev-server ports, databases, AWS_PROFILE/AWS_REGION and KUBECONFIG. Worktrees share branch refs and stash. Broad direnv prefix trust makes future checkout content executable; review external PR env files first.</p></article><article class="proposal"><h3>Increase parallelism using measurements</h3><p>Start with two active editing agents and one integration owner. Increase only if task switching, memory PSI and build latency remain acceptable. Current snapshot shows no memory pressure; RSS sums are not unique memory use. Prefer fewer heavy builds on the 8 GiB laptop.</p></article><article class="proposal"><h3>Finish and recover without losing work</h3><p>Check uncommitted files and commit reachability before cleanup. ARC Jira recovery is herdr-arc finish REPO ARC-1234. Keep the branch until pushed/integrated. Choose one primary orchestration surface before enabling Projects, OpenRig, Paperclip and Agent Deck together.</p></article></div>
+<p>Detailed commands: <a href="../../home-manager/doc/TOOLING-REFERENCE.md">Tooling reference</a>. Shared-state semantics: <a href="https://git-scm.com/docs/git-worktree">Git worktree manual</a>.</p></section>
+<section id="ha"><h2>Home Assistant proposals</h2><p>No instance details or HA configuration were available. These are practical integration proposals for this laptop/agent setup, based on current official documentation. They have not been deployed.</p><div class="grid"><article class="proposal"><h3>Start with a deliberate MCP scope</h3><p>Add the native Home Assistant MCP endpoint to ai/mcp.nix after confirming the instance version and URL. Current documentation defaults the main URL to all tool sets/admin. Turn off Expose all AI tools, select the needed sets and start read-only. Device control respects exposed entities; the Home Assistant tool set has broader access. Individual URLs ignore main-URL options and are not read-only. Use runtime credentials/OAuth, not token literals in Nix.</p><p><b>Try it:</b> Read a harmless sensor first, then explicitly test allowed and unexposed entities before enabling any control. No HA connection or change was made.</p><p><a href="https://www.home-assistant.io/integrations/mcp_server/" rel="noreferrer">Official documentation</a></p></article><article class="proposal"><h3>Put home status beside the working task</h3><p>Once the dashboard URL is known, add a browser shortcut or Herdr quick action for the dashboard and a small focus scene. Keep house automation on an always-on host so laptop sleep does not interrupt it. This is a proposed workflow, not an observed deficiency in your HA deployment.</p><p><b>Try it:</b> Start with lights or a notification; confirm expected behavior on lock/suspend.</p><p>Proposed local workflow</p></article><article class="proposal"><h3>Make long jobs notify you through HA</h3><p>Use a narrowly scoped webhook to report build success/failure or an agent needing input. Keep the webhook URL in an age-managed runtime file, debounce notifications, and send a task label/outcome rather than command output. Local-only webhook reachability is the default; a webhook secret is itself authorization.</p><p><b>Try it:</b> Send a synthetic success/failure event and verify one notification per job without transmitting credentials or logs.</p><p><a href="https://www.home-assistant.io/triggers/webhook/" rel="noreferrer">Official documentation</a></p></article><article class="proposal"><h3>Publish laptop health if it is useful</h3><p>A small user service could publish battery/AC status, failed-unit count and last successful rebuild over MQTT with discovery and availability. Use a per-host account and mark the laptop unavailable when asleep instead of presenting stale data as current.</p><p><b>Try it:</b> Check arrival, suspend/disconnect availability and stale-state handling before adding automations.</p><p><a href="https://www.home-assistant.io/integrations/mqtt/" rel="noreferrer">Official documentation</a></p></article><article class="proposal"><h3>Reuse the tailnet deliberately</h3><p>For local CLI clients, reach HA through Tailscale when supported by the HA host. The HA Tailscale integration monitors devices; it does not establish remote reachability itself. Cloud-hosted agents may need a separately reachable endpoint.</p><p><b>Try it:</b> Test access from the intended client and check tailnet grants before configuring any public tunnel.</p><p><a href="https://www.home-assistant.io/integrations/tailscale/" rel="noreferrer">Official documentation</a></p></article><article class="proposal"><h3>Make recovery observable</h3><p>Enable native scheduled backups with an off-device destination and monitor last successful backup. Keep recovery material separately and perform a restore drill. Confirm how any external database is backed up; a Git checkout alone is not an HA recovery plan.</p><p><b>Try it:</b> Restore into an isolated test instance before depending on the backup.</p><p><a href="https://www.home-assistant.io/integrations/backup/" rel="noreferrer">Official documentation</a></p></article></div></section>
+<section id="checks"><h2>Validation</h2><p>Both laptop configurations and Home Manager pass dry builds. WorkIQ and ARC also pass real package builds. Targeted fixtures exercise the changed shell/error paths without accessing real Jira issues, credentials, or home devices.</p><div class="table-scroll"><table><thead><tr><th>Area</th><th>Check</th><th>Result</th><th>Evidence / limits</th></tr></thead><tbody><tr><td>system</td><td>nixos-rebuild dry-build --flake ./nixos#lg-gram-pro-17-2025</td><td>pass</td><td></td></tr><tr><td>system</td><td>nixos-rebuild dry-build --flake ./nixos#lg-gram-14-2022</td><td>pass</td><td></td></tr><tr><td>system</td><td>nix eval both host selected options and diskoScript.drvPath</td><td>pass</td><td>S3 type s3fs and Nerd Font family correct on both hosts; stable device on 2025. Generated disko script derivation contains each selected target. Script not executed.</td></tr><tr><td>system</td><td>bash -n, shellcheck, shfmt on bootlogo/make-loop.sh</td><td>pass</td><td></td></tr><tr><td>system</td><td>FFmpeg synthetic fixtures in temporary directory</td><td>pass</td><td>portrait 90x160, square 96x96, landscape 160x90 -&gt; 1440x900; failed input preserves existing output, --help=0 and missing input nonzero</td></tr><tr><td>system</td><td>nixfmt touched nixos *.nix and git diff --check -- nixos</td><td>pass</td><td></td></tr><tr><td>ai</td><td>nix build WorkIQ package</td><td>pass</td><td>Includes installed --help check after ELF fixups; direct installed help also passes.</td></tr><tr><td>ai</td><td>nix build herdr-arc</td><td>pass</td><td></td></tr><tr><td>ai</td><td>shellcheck and bash syntax</td><td>pass</td><td>herdr-arc, herdr-new-tab, mobile relay helper</td></tr><tr><td>ai</td><td>synthetic Slack shell injection fixture</td><td>pass</td><td>Export and envrc outputs preserve command substitutions, semicolons and spaces as literal data; marker is never created.</td></tr><tr><td>ai</td><td>ARC failure fixtures</td><td>pass</td><td>Failed fetch invokes no worktree mutation; Jira failure and unconfirmed result propagate; confirmed DONE clears cache.</td></tr><tr><td>ai</td><td>OpenCode picker fixture</td><td>pass</td><td>Temporary files cleaned on success, cancellation and list failure; caller signal traps preserved.</td></tr><tr><td>ai</td><td>nixfmt/shfmt/diff whitespace checks</td><td>pass</td><td></td></tr><tr><td>ai</td><td>production activation/network workflows</td><td>not run</td><td>No system/Home Manager switch, live agent restart, Jira update, credential extraction or tunnel change.</td></tr><tr><td>home</td><td>Source formatting and syntax</td><td>pass</td><td>nixfmt on touched Nix files; shfmt -i 2 -s, shellcheck and bash -n on nsr/rgreplace/update/firmware-update/n; git diff --check.</td></tr><tr><td>home</td><td>Update isolated mocks</td><td>pass</td><td>Dry-run command set, no auth/sudo/activation, conflicting flag rejection, alternate directories with spaces, switch order, parallel user refresh, authentication permissions and no token in argv/output, cleanup after success and failure, failure blocks activation.</td></tr><tr><td>home</td><td>Nix protected include</td><td>pass</td><td>Actual nix config show with harmless connect-timeout setting verifies include parsing. No real credential read by test.</td></tr><tr><td>home</td><td>Notes picker fixture</td><td>pass</td><td>Actual shell with mocked selector/editor preserves spaces and embedded newline; cancellation does not call nb.</td></tr><tr><td>home</td><td>rgreplace fixtures</td><td>pass</td><td>Actual sd and ripgrep replace leading-dash patterns/replacements across spaces, leading-dash and newline filenames.</td></tr><tr><td>home</td><td>Zsh embedded helper</td><td>pass</td><td>Entire initContent syntax under zsh -n; curl-all-ips execution with mocked DNS/curl verifies PATH preservation, CNAME filtering, deduplication, IPv6 brackets and empty-answer failure.</td></tr><tr><td>home</td><td>Flameshot embedded helper</td><td>pass</td><td>Mocked process tools verify current-UID scope, forwarded gui arguments and exactly 100 waits before failure without launching new process.</td></tr><tr><td>home</td><td>nvf callback</td><td>pass</td><td>Nix evaluates local module callback and formatter choice. Clean headless Neovim executes it with all global/buffer combinations and first-off/second-on toggles. Full flake dry build is coordinated by root.</td></tr><tr><td>home</td><td>All owned Nix source parsing</td><td>pass</td><td>nix-instantiate --parse succeeded for all 42 owned Nix modules after final edits.</td></tr><tr><td>integration</td><td>update -n with both explicit checkout flake paths</td><td>pass</td><td>Exit 0; no activation, lock mutation, or sudo. 2025 system and Home Manager build plans resolved.</td></tr><tr><td>repository</td><td>actionlint and local tag workflow fixture</td><td>pass</td><td>Two push IDs and a rerun produce distinct tags pointing at the requested SHA; local bare repository only.</td></tr><tr><td>repository</td><td>GitHub Actions inventory</td><td>observed</td><td>Paginated repository Actions API returned zero runs; no remote CI logs available.</td></tr><tr><td>integration</td><td>Final Home Manager dry build after all source edits</td><td>pass</td><td>nix build --dry-run --no-link --no-update-lock-file ./home-manager#homeConfigurations.nelson.activationPackage exited 0; dirty-tree warning only.</td></tr><tr><td>report</td><td>Evidence JSON, HTML anchors and JavaScript syntax</td><td>pass</td><td>52 finding cards, unique anchors, parsed JSON and node --check. No external assets or requests.</td></tr><tr><td>report</td><td>Browser visual inspection</td><td>unavailable</td><td>Computer-use browser host was unavailable. Report was structurally checked; no screenshot-based visual inspection claimed.</td></tr></tbody></table></div></section>
+<section id="scope"><h2>Coverage and limits</h2><ul><li>No configuration was activated, no service restarted, no Jira message/transition sent, no remote branch/tag pushed, and no commit created. Source edits and isolated build/fixture artifacts are the changes.</li><li>Dry builds prove evaluation and dependency planning, not compilation of all pending packages or live behavior. WorkIQ and herdr-arc were additionally built; other behavior is covered by targeted fixtures and source/runtime inspection.</li><li>All 131 existing tracked files were covered at the depth listed in the inventory. Dependency locks were parsed/checked at their consumption points; binary assets and archived reports were not rewritten. This is not a full transitive dependency or supply-chain audit.</li><li>Logs were inventoried and aggregated across retained readable sources. Filters and time bounds are recorded below. Counts overlap between reviewers, are not unique incidents, and must not be summed as an error total.</li><li>btmp and boot.log were unreadable; noninteractive sudo also failed. No password prompts or alternate privilege path were used. Remote 2022 host, Home Assistant, Cloudflare Access and deleted/rotated logs were unavailable.</li><li>Authentication tokens, clipboard contents, browser cookies, message transcripts and raw shell commands are absent from this report. Atuin commands were processed read-only into allowlisted command/subcommand counts; these are partial classifications, not a complete activity reconstruction.</li><li>No Home Assistant deployment or configuration was found in the reviewed repo, and its URL/version/install type was not supplied. HA items are researched proposals, not implemented or tested integrations.</li></ul><details><summary>Tracked-file inventory and reviewed snapshot hashes</summary><div class="table-scroll"><table><thead><tr><th>File</th><th>Disposition</th><th>Review depth</th><th>SHA-256 prefix</th></tr></thead><tbody><tr><td><code>.github/workflows/tag_main.yml</code></td><td>edited</td><td>maintained source/documentation</td><td><code>5e7cbe20c304</code></td></tr><tr><td><code>.gitignore</code></td><td>edited</td><td>maintained source/documentation</td><td><code>8c9983622f45</code></td></tr><tr><td><code>.serena/.gitignore</code></td><td>edited</td><td>maintained source/documentation</td><td><code>a631aae159bd</code></td></tr><tr><td><code>.serena/project.yml</code></td><td>edited</td><td>maintained source/documentation</td><td><code>6e5ba9613017</code></td></tr><tr><td><code>AGENTS.md</code></td><td>edited</td><td>maintained source/documentation</td><td><code>b4cd3e2bcc57</code></td></tr><tr><td><code>README.md</code></td><td>edited</td><td>maintained source/documentation</td><td><code>24f3f0840d58</code></td></tr><tr><td><code>home-manager/README.md</code></td><td>edited</td><td>maintained source/documentation</td><td><code>9a10f52b6049</code></td></tr><tr><td><code>home-manager/ai/agent-deck.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>90a7999c3b3d</code></td></tr><tr><td><code>home-manager/ai/bin/herdr-arc</code></td><td>edited</td><td>maintained source/documentation</td><td><code>1b54dd310d56</code></td></tr><tr><td><code>home-manager/ai/bin/herdr-arc.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>436296b83f2c</code></td></tr><tr><td><code>home-manager/ai/bin/herdr-mobile-relay-ensure</code></td><td>edited</td><td>maintained source/documentation</td><td><code>daa26b33daba</code></td></tr><tr><td><code>home-manager/ai/bin/herdr-new-tab</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>05224d265125</code></td></tr><tr><td><code>home-manager/ai/bin/herdr-new-tab.nix</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>ce800cf8f5c4</code></td></tr><tr><td><code>home-manager/ai/bin/slack-stealth-tokens</code></td><td>edited</td><td>maintained source/documentation</td><td><code>7ac956c9eb66</code></td></tr><tr><td><code>home-manager/ai/claude-code.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>790616eee765</code></td></tr><tr><td><code>home-manager/ai/codex.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>fd6d8c159cd9</code></td></tr><tr><td><code>home-manager/ai/default.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>52e0ea0d449f</code></td></tr><tr><td><code>home-manager/ai/dotfiles/herdr-usage.txt</code></td><td>edited</td><td>maintained source/documentation</td><td><code>e5c9323db4cb</code></td></tr><tr><td><code>home-manager/ai/dotfiles/open-plan-annotator.json</code></td><td>edited</td><td>maintained source/documentation</td><td><code>31190316ca10</code></td></tr><tr><td><code>home-manager/ai/files.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>c57285727752</code></td></tr><tr><td><code>home-manager/ai/herdr-plus.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>3621e3c96ae5</code></td></tr><tr><td><code>home-manager/ai/herdr-projects.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>4bec04754c34</code></td></tr><tr><td><code>home-manager/ai/herdr-remote.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>398f64bdfdd5</code></td></tr><tr><td><code>home-manager/ai/herdr.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>f4f237baaa84</code></td></tr><tr><td><code>home-manager/ai/mcp.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>39b2767c5555</code></td></tr><tr><td><code>home-manager/ai/microsoft-365.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>dff731be7d58</code></td></tr><tr><td><code>home-manager/ai/opencode.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>30e736675db9</code></td></tr><tr><td><code>home-manager/ai/openrig.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>d1e4c8c1a8d0</code></td></tr><tr><td><code>home-manager/ai/openrig/package-lock.json</code></td><td>reviewed</td><td>dependency metadata; parsed/consumption reviewed, no full transitive audit</td><td><code>f855c4edeadb</code></td></tr><tr><td><code>home-manager/ai/openrig/package.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>bbd680921fbf</code></td></tr><tr><td><code>home-manager/ai/packages.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>b3aaba18c3ef</code></td></tr><tr><td><code>home-manager/ai/paperclip.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>b3a81167893e</code></td></tr><tr><td><code>home-manager/ai/paperclip/package-lock.json</code></td><td>reviewed</td><td>dependency metadata; parsed/consumption reviewed, no full transitive audit</td><td><code>4c4caeccf047</code></td></tr><tr><td><code>home-manager/ai/paperclip/package.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>c0ac97b889d5</code></td></tr><tr><td><code>home-manager/ai/pi.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>95e83c79a63c</code></td></tr><tr><td><code>home-manager/ai/ralph.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>4b4930add583</code></td></tr><tr><td><code>home-manager/ai/secrets.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>99516e861077</code></td></tr><tr><td><code>home-manager/ai/slack-mcp.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>7f1b540d6d4e</code></td></tr><tr><td><code>home-manager/cli/bat.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>264338f899ae</code></td></tr><tr><td><code>home-manager/cli/bin/nsr</code></td><td>edited</td><td>maintained source/documentation</td><td><code>878f8e1d91ef</code></td></tr><tr><td><code>home-manager/cli/bin/rgreplace</code></td><td>edited</td><td>maintained source/documentation</td><td><code>fc1ffb150182</code></td></tr><tr><td><code>home-manager/cli/default.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>d2dc83ef3143</code></td></tr><tr><td><code>home-manager/cli/development-tools.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>8bf1630fba5e</code></td></tr><tr><td><code>home-manager/cli/dotfiles/curlrc</code></td><td>edited</td><td>maintained source/documentation</td><td><code>73c44d0c2abb</code></td></tr><tr><td><code>home-manager/cli/dotfiles/digrc</code></td><td>edited</td><td>maintained source/documentation</td><td><code>dd0a435b75b6</code></td></tr><tr><td><code>home-manager/cli/dotfiles/empty</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>e3b0c44298fc</code></td></tr><tr><td><code>home-manager/cli/dotfiles/fend.toml</code></td><td>edited</td><td>maintained source/documentation</td><td><code>c41e36b7ecd5</code></td></tr><tr><td><code>home-manager/cli/dotfiles/firmware-update</code></td><td>edited</td><td>maintained source/documentation</td><td><code>db7ea343392e</code></td></tr><tr><td><code>home-manager/cli/dotfiles/n</code></td><td>edited</td><td>maintained source/documentation</td><td><code>27d82af84a9d</code></td></tr><tr><td><code>home-manager/cli/dotfiles/terraform-version</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>715760eedeab</code></td></tr><tr><td><code>home-manager/cli/dotfiles/update</code></td><td>edited</td><td>maintained source/documentation</td><td><code>b2f8989714e4</code></td></tr><tr><td><code>home-manager/cli/dotfiles/zsh-named-dirs.zsh</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>8bfbbbc6ec63</code></td></tr><tr><td><code>home-manager/cli/files.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>6d2b42cc7627</code></td></tr><tr><td><code>home-manager/cli/gh-dash.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>32ed1fbfe042</code></td></tr><tr><td><code>home-manager/cli/git.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>5845098632d3</code></td></tr><tr><td><code>home-manager/cli/mise.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>16c8e4803401</code></td></tr><tr><td><code>home-manager/cli/nix-index.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>62b1e6d73e34</code></td></tr><tr><td><code>home-manager/cli/packages.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>3743df0c4dad</code></td></tr><tr><td><code>home-manager/cli/ruby.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>459a26a14bbd</code></td></tr><tr><td><code>home-manager/cli/zoxide.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>c31196f3e7fd</code></td></tr><tr><td><code>home-manager/cli/zsh.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>41141f3d0b02</code></td></tr><tr><td><code>home-manager/doc/AGENTS.md</code></td><td>edited</td><td>maintained source/documentation</td><td><code>cbfab830ebd9</code></td></tr><tr><td><code>home-manager/doc/CHANGELOG.md</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>f59289fe7ce8</code></td></tr><tr><td><code>home-manager/doc/TOOLING-REFERENCE.md</code></td><td>edited</td><td>maintained source/documentation</td><td><code>d7b2410e4eaa</code></td></tr><tr><td><code>home-manager/doc/herdr-policy.md</code></td><td>edited</td><td>maintained source/documentation</td><td><code>0e0196cdfe10</code></td></tr><tr><td><code>home-manager/doc/neovim-cheatsheet.md</code></td><td>edited</td><td>maintained source/documentation</td><td><code>68f107dd3152</code></td></tr><tr><td><code>home-manager/flake.lock</code></td><td>reviewed</td><td>dependency metadata; parsed/consumption reviewed, no full transitive audit</td><td><code>b1de42e5797e</code></td></tr><tr><td><code>home-manager/flake.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>70c7a6670f7c</code></td></tr><tr><td><code>home-manager/gnome/dark-mode-toggle.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>49e06adcd21b</code></td></tr><tr><td><code>home-manager/gnome/default.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>8d21de8d8c5a</code></td></tr><tr><td><code>home-manager/gnome/dotfiles/shortcuts.conf</code></td><td>edited</td><td>maintained source/documentation</td><td><code>831896bf7c48</code></td></tr><tr><td><code>home-manager/gnome/extensions_appindicator.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>cd9c5e526913</code></td></tr><tr><td><code>home-manager/gnome/extensions_blur-my-shell.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>8957d5d47603</code></td></tr><tr><td><code>home-manager/gnome/extensions_caffeine.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>af020e9535d0</code></td></tr><tr><td><code>home-manager/gnome/extensions_clipboard-indicator.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>5832b45c3fbf</code></td></tr><tr><td><code>home-manager/gnome/extensions_crypto-price-tracker.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>fb1fc093fa52</code></td></tr><tr><td><code>home-manager/gnome/extensions_disable-unredirect.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>052daf0995dc</code></td></tr><tr><td><code>home-manager/gnome/extensions_draw-on-gnome.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>d420223a8b4d</code></td></tr><tr><td><code>home-manager/gnome/extensions_github-notifications-redux.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>a54991baa1e0</code></td></tr><tr><td><code>home-manager/gnome/extensions_hide-top-bar.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>69b6b1b8bfd0</code></td></tr><tr><td><code>home-manager/gnome/extensions_just-perfection.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>d5f9b275539a</code></td></tr><tr><td><code>home-manager/gnome/extensions_penguin-ai-chatbot.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>c9e9190ff984</code></td></tr><tr><td><code>home-manager/gnome/extensions_quick-lofi.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>212df04f30d3</code></td></tr><tr><td><code>home-manager/gnome/extensions_random-wallpaper.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>25efeefc891d</code></td></tr><tr><td><code>home-manager/gnome/extensions_run-or-raise.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>3cf62fa7e117</code></td></tr><tr><td><code>home-manager/gnome/extensions_unblank.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>ba0bcd609d30</code></td></tr><tr><td><code>home-manager/gnome/gnome.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>8366ec2c8707</code></td></tr><tr><td><code>home-manager/gui/chatgpt.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>ddeff8bb83e2</code></td></tr><tr><td><code>home-manager/gui/chrome.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>f0dca3eb6b27</code></td></tr><tr><td><code>home-manager/gui/default.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>d5ba9bcecc3c</code></td></tr><tr><td><code>home-manager/gui/firefox.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>8504fece972a</code></td></tr><tr><td><code>home-manager/gui/flameshot.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>f27d8a416eda</code></td></tr><tr><td><code>home-manager/gui/kitty.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>52d84c03c286</code></td></tr><tr><td><code>home-manager/gui/packages.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>7e7c73bbbcb5</code></td></tr><tr><td><code>home-manager/gui/slack.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>1cecbbb4192c</code></td></tr><tr><td><code>home-manager/gui/tailscale-systray.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>408d60628b9f</code></td></tr><tr><td><code>home-manager/home.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>799bfc0a8285</code></td></tr><tr><td><code>home-manager/neovim/default.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>59e00b84a61f</code></td></tr><tr><td><code>home-manager/neovim/nvf.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>00e9a39e0797</code></td></tr><tr><td><code>home-manager/neovim/packages.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>96aeb57ce819</code></td></tr><tr><td><code>home-manager/other.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>28b0d33d7eb0</code></td></tr><tr><td><code>nixos/AGENTS.md</code></td><td>edited</td><td>maintained source/documentation</td><td><code>295b5eeba029</code></td></tr><tr><td><code>nixos/README.md</code></td><td>edited</td><td>maintained source/documentation</td><td><code>5f051ded61d8</code></td></tr><tr><td><code>nixos/bootlogo/loop.webm</code></td><td>reviewed</td><td>binary asset; consuming code reviewed, original bytes untouched</td><td><code>596beab3521c</code></td></tr><tr><td><code>nixos/bootlogo/make-loop.sh</code></td><td>edited</td><td>maintained source/documentation</td><td><code>cd5732667274</code></td></tr><tr><td><code>nixos/configuration.nix</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>418f603a3f55</code></td></tr><tr><td><code>nixos/flake.lock</code></td><td>reviewed</td><td>dependency metadata; parsed/consumption reviewed, no full transitive audit</td><td><code>f9b436e1bbc7</code></td></tr><tr><td><code>nixos/flake.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>d62e7f371f8f</code></td></tr><tr><td><code>nixos/machines/lg-gram-14-2022.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>2a348ea6d259</code></td></tr><tr><td><code>nixos/machines/lg-gram-pro-17-2025.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>55d3dacaa37e</code></td></tr><tr><td><code>nixos/profiles/agenix.nix</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>d08f21549785</code></td></tr><tr><td><code>nixos/profiles/chrome-policies.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>01ec8bde8cc5</code></td></tr><tr><td><code>nixos/profiles/console.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>a5c89dcb18f5</code></td></tr><tr><td><code>nixos/profiles/desktop.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>c993a7eb17f3</code></td></tr><tr><td><code>nixos/profiles/factorio.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>0a4fcafbd172</code></td></tr><tr><td><code>nixos/profiles/gnome.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>6657dd6b7462</code></td></tr><tr><td><code>nixos/profiles/intel.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>ae2b2c002f68</code></td></tr><tr><td><code>nixos/profiles/keychron.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>0ba55069031b</code></td></tr><tr><td><code>nixos/profiles/laptop_power.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>a48fa2c57330</code></td></tr><tr><td><code>nixos/profiles/lg_gram_common.nix</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>c3219b667a9f</code></td></tr><tr><td><code>nixos/profiles/networking.nix</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>9d82dda0a43e</code></td></tr><tr><td><code>nixos/profiles/nix-ld.nix</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>2dc55581cccd</code></td></tr><tr><td><code>nixos/profiles/plymouth.nix</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>0e4f229eb83c</code></td></tr><tr><td><code>nixos/profiles/s3fs.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>740dd9196303</code></td></tr><tr><td><code>nixos/profiles/shared.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>c7b72d8afafa</code></td></tr><tr><td><code>nixos/profiles/tailscale.nix</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>751bc75c74d8</code></td></tr><tr><td><code>nixos/profiles/wifi.nix</code></td><td>reviewed</td><td>maintained source/documentation</td><td><code>a8fb0e57e8f2</code></td></tr><tr><td><code>nixos/profiles/x86_64.nix</code></td><td>edited</td><td>maintained source/documentation</td><td><code>81824d15dc2f</code></td></tr><tr><td><code>reports/nixos-review-2026-10-26/index.html</code></td><td>reviewed</td><td>archived review evidence; compared with current observations, not rewritten</td><td><code>77402b41777e</code></td></tr><tr><td><code>reports/nixos-review-2026-10-26/render-report.py</code></td><td>reviewed</td><td>archived review evidence; compared with current observations, not rewritten</td><td><code>e1e51f7c8263</code></td></tr><tr><td><code>reports/nixos-review-2026-10-26/report-data.json</code></td><td>reviewed</td><td>archived review evidence; compared with current observations, not rewritten</td><td><code>ac6b6fd0613d</code></td></tr></tbody></table></div></details></section>
+<footer>All content is local; this report performs no network requests and loads no external assets. Follow source links explicitly. <a href="report-data.json" download>Download sanitized evidence JSON</a> · Re-render with <code>python3 render-report.py</code>.</footer>
+</main><script>
+const cards=[...document.querySelectorAll('.finding')];
+const search=document.getElementById('search'),state=document.getElementById('state'),area=document.getElementById('area');
+function apply(){const words=search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);let count=0;for(const card of cards){const visible=(!state.value||card.dataset.state===state.value)&&(!area.value||card.dataset.area===area.value)&&words.every(w=>card.textContent.toLowerCase().includes(w));card.hidden=!visible;if(visible)count++;}document.getElementById('count').textContent=`${count} of ${cards.length} findings shown`;}
+for(const element of [search,state,area])element.addEventListener('input',apply);
+document.getElementById('reset').addEventListener('click',()=>{search.value='';state.value='';area.value='';apply();});
+document.getElementById('print').addEventListener('click',()=>window.print());
+function reveal(){const id=decodeURIComponent(location.hash.slice(1)),card=cards.find(c=>c.id===id);if(!card)return;search.value='';state.value='';area.value='';apply();card.querySelector('details').open=true;card.scrollIntoView();}
+window.addEventListener('hashchange',reveal);
+let printState;window.addEventListener('beforeprint',()=>{printState=[...document.querySelectorAll('details')].map(d=>[d,d.open]);document.querySelectorAll('details').forEach(d=>d.open=true);});
+window.addEventListener('afterprint',()=>{for(const [d,open] of printState||[])d.open=open;});
+apply();reveal();
+</script></body></html>
