@@ -11,6 +11,10 @@
 let
   openrigPackage = pkgs.callPackage ./openrig/package.nix { inherit openrig; };
   arcPortfolio = pkgs.callPackage ./bin/arc-portfolio.nix { };
+  # The lead runs herdr-arc (rig.yaml, agents/lead/guidance/role.md) to open,
+  # list and close ARC worktrees. People use herdr-app's own ARC dialog
+  # (Ctrl-Shift-E, ~/.config/herdr-app/mods/jira) for the same flow.
+  herdrArc = pkgs.callPackage ./bin/herdr-arc.nix { hmConfig = config; };
 
   # Agent specs import OpenRig's shared skill and plugin pool from the same
   # pinned package the CLI runs, so the two never drift apart.
@@ -86,6 +90,7 @@ in
   home.packages = [
     arcPortfolio
     desk
+    herdrArc # ARC worktree commands for the desk lead, including Jira-only recovery
   ];
 
   xdg.configFile."openrig/desk".source = deskSpec;

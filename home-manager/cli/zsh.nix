@@ -89,7 +89,7 @@ in
     # direnv: automatically load/unload .envrc environment variables per directory
     direnv = {
       enable = true;
-      # Task worktrees (herdr-arc, ai/herdr-app.nix): trust their .envrc
+      # Task worktrees (herdr-app's ARC dialog, herdr-arc): trust their .envrc
       # without a per-checkout `direnv allow`.
       config.whitelist.prefix = [ "${config.home.homeDirectory}/source/worktrees" ];
     };
@@ -321,7 +321,7 @@ in
           fi
         }
 
-        # Run a command in a new herdr-app tab at this folder (ai/herdr-app.nix).
+        # Run a command in a new herdr-app tab at this folder.
         # hrf shows the new tab; hrn puts the current tab back in front.
         # $1 = "focus" | "no-focus"; remaining args = command to run.
         _herdr_new_tab() {

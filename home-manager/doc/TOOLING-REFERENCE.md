@@ -136,7 +136,9 @@ and rebuild to get `p` / `pc` and Pi's lazy MCP servers back.
 Herdr is the herdr-app desktop window (`Super-e`, or "Herdr" in the app grid).
 Its terminals run in herdr-core (`hc`), which keeps them and their agents alive
 when the window closes; reopening the window shows them again. Spaces hold task
-worktrees, tabs hold agents and shells. `ai/herdr-app.nix` owns all of it.
+worktrees, tabs hold agents and shells. `ai/herdr-app.nix` installs the two
+programs and the agent skills; the window itself (keys, layouts, mods, the
+handoff template) is plain files in `~/.config/herdr-app`, outside this repo.
 
 ### Commands
 
@@ -146,14 +148,13 @@ worktrees, tabs hold agents and shells. `ai/herdr-app.nix` owns all of it.
 | `herdr-app ls` / `status` | Spaces, tabs and terminals; what the window shows |
 | `hc ls` | Live terminals and agent states (idle, working, blocked) |
 | `hc attach T` | Take over a terminal from any shell; `Ctrl-\` detaches |
-| `ws` | New Space at `~/source` |
 | `hrf COMMAND...` | Run a command in a new tab at this folder |
 | `hrn COMMAND...` | Same, keeping the current tab in front |
 
 ### Keys
 
-`keys.json` is generated, so change keys in `ai/herdr-app.nix`; herdr-app
-reloads it live. `Ctrl-?` shows the live keymap.
+Keys live in `~/.config/herdr-app/keys.json` (a plain file, not managed here);
+herdr-app reloads it live. `Ctrl-?` shows the live keymap.
 
 | Key | Action |
 | --- | --- |
@@ -167,7 +168,7 @@ reloads it live. `Ctrl-?` shows the live keymap.
 | `Ctrl-Shift-Backspace` | Close pane |
 | `Ctrl-Shift-z` | Zoom pane |
 | `Ctrl-Shift-y` / `o` / `x` / `s` | Claude Code / OpenCode / Codex / shell tab at the focused folder |
-| `Ctrl-Shift-e` | ARC actions (`herdr-arc-menu`) |
+| `Ctrl-Shift-e` | ARC dialog (herdr-app's jira mod) |
 | `Ctrl-Shift-w` | ARC: close this Space's worktree + ticket |
 | `Ctrl-Shift-p` | Command palette |
 | `Ctrl-Shift-m` | Switch layout |
@@ -188,42 +189,36 @@ answering authentication or permission prompts for the user.
 
 ### ARC worktrees
 
-`Ctrl-Shift-e` opens `herdr-arc-menu` in a new tab; the tab closes when the
-action finishes. Every action is also a `herdr-arc` command for shells and
-scripts (`herdr-arc` with no arguments prints usage).
+`Ctrl-Shift-e` opens herdr-app's ARC dialog (`~/.config/herdr-app/mods/jira`,
+`arc.js` and `arcview.js`); `Ctrl-Shift-w` opens it on Close. Its fifth action,
+**New space at ~/source**, replaces the old `ws` alias. The same flow is in the
+sidebar's ARC list (Start on a ticket) and the Closeout tab. Jira goes over its
+REST API with `JIRA_EMAIL` and `JIRA_API_TOKEN` from `~/source/.envrc` (direnv).
 
-- **New ticket + worktree** asks what needs doing and returns at once. In the
-  background a headless Claude Code (Haiku, Atlassian MCP only, claude.ai
-  login) files an ARC Task assigned to you; its key and a short topic become
-  the branch, e.g. `ARC-4100-rotate-eks-node-amis`, cut from a freshly
-  fetched `origin/main`. A Space named after the branch opens running Claude
-  Code with the ticket as its first message, then the Space you were in comes
-  back to the front. Desktop notifications report filing and readiness.
-- **Worktree for my open ticket** picks from your open ARC tickets. An existing
-  branch opens without creating a duplicate checkout.
+- **New ticket + worktree** files an ARC Task assigned to you; the first line
+  of what you type is the summary (80 characters at most), the whole text the
+  description and the agent's first message. The branch is the key plus a slug
+  of the summary, cut from a freshly fetched `origin/main`, and a Space named
+  after it opens running Claude Code.
+- **Worktree for my open ticket** picks from your open ARC tickets (or type
+  `ARC-1234 short topic`). An existing branch opens instead of a duplicate.
 - **Open worktree** lists ARC branches: this Space, open Spaces, worktrees, local
-  branches, then origin-only branches, newest first. Picking one shows its
-  Space, reopens its worktree, or checks it out.
-- **Close worktree + ticket** (also `Ctrl-Shift-w`) closes this Space's branch,
-  else asks which. After you confirm it removes the checkout, deletes the branch
-  if merged, marks the ticket Done through Claude Code, and closes the Space. It
-  refuses a checkout with uncommitted changes, and asks again before deleting
-  git-ignored files (other than rebuildable caches such as `.terraform`) or the
-  task's `HANDOFF.md`, and before marking the ticket Done while the branch has
-  commits on no remote.
-- If Jira fails after local checkout removal, run
-  `herdr-arc finish ~/source/devops ARC-1234` to retry only the Jira transition.
-  A new checkout requires a successful fetch; a ticket filed before a fetch
-  failure can be picked through **Worktree for my open ticket**.
+  branches, then origin-only branches, newest first.
+- **Close worktree + ticket** shows what it would lose first: it refuses a
+  checkout with uncommitted changes, lists git-ignored files (other than
+  rebuildable caches such as `.terraform`) and the task's `HANDOFF.md` behind a
+  "Delete them" box, and leaves "Mark Done" unticked while the branch has
+  commits on no remote. Then it removes the checkout, deletes the branch if
+  merged, moves the ticket to Done and closes the Space.
 - Worktrees live in `~/source/worktrees/<repo>/`, which direnv whitelists, so a
   reviewed `.envrc` with `source_up` inherits `~/source/.envrc` without
   `direnv allow`. Each new checkout also gets `mise trust`, its submodules from
   the main checkout's objects, and copies of `.envrc.local` and
-  `.claude/settings.local.json`. Set `HERDR_ARC_AGENT` to start something other
-  than Claude Code; `HERDR_ARC_REPO` points the menu at a repo other than
-  `~/source/devops`.
-- A Space matches a worktree by folder, so open each checkout in one Space
-  only. Logs: `journalctl -t herdr-arc -e`.
+  `.claude/settings.local.json`.
+- `herdr-arc` (`ai/bin/herdr-arc`, installed by `ai/openrig-desk.nix`) is the
+  same flow as a shell command, for the desk lead and scripts; it uses Claude
+  Code with the Atlassian MCP for Jira. If Jira fails after a checkout is gone,
+  `herdr-arc finish ~/source/devops ARC-1234` retries only the transition.
 
 ## Parallel worktrees without losing context
 
@@ -268,16 +263,15 @@ CPU utilization alone does not show memory or disk contention. Reduce concurrent
 heavy builds if task switching degrades or sustained pressure rises. The 8 GiB
 laptop has less room for parallel builds than the 2025 machine.
 
-Initialize a handoff inside the task worktree's Git metadata (after activating
-the Home Manager template):
+Initialize a handoff inside the task worktree's Git metadata (the template is
+the plain file `~/.config/herdr-app/worktree-handoff.md`):
 
 ```sh
 handoff="$(git rev-parse --git-path HANDOFF.md)"
 test -e "$handoff" || cp ~/.config/herdr-app/worktree-handoff.md "$handoff"
 ```
 
-Before activation, copy `home-manager/ai/dotfiles/worktree-handoff.md` from this
-checkout instead. Edit the handoff in place as a current snapshot. Include the
+Edit the handoff in place as a current snapshot. Include the
 owner, base/current commit, acceptance checks, Space/tab IDs, files owned, ports,
 and running commands. This file belongs to one worktree and is not committed.
 
@@ -498,7 +492,7 @@ policy. A lock does not keep a long-running job awake through suspend.
 | GitHub dashboard | `cli/gh-dash.nix` |
 | OpenCode and MCP servers | `ai/opencode.nix` |
 | Pi and its MCP adapter (disabled) | `ai/pi.nix` |
-| Herdr | `ai/herdr-app.nix`, `ai/bin/herdr-arc`, `ai/bin/herdr-arc-menu`, `doc/herdr-policy.md` |
+| Herdr | `ai/herdr-app.nix` (programs, skills), `~/.config/herdr-app` (keys, layouts, mods), `doc/herdr-policy.md`; `herdr-arc` in `ai/openrig-desk.nix` |
 | Agent Deck | `ai/agent-deck.nix`, `gnome/dotfiles/shortcuts.conf` |
 | Paperclip (disabled) | `ai/paperclip.nix`, `ai/paperclip/package.nix`, `ai/paperclip/package-lock.json` |
 | OpenRig (disabled) | `ai/openrig.nix`, `ai/openrig-desk.nix`, `ai/openrig/package.nix`, `ai/openrig/package-lock.json` |

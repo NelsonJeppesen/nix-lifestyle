@@ -1,4 +1,5 @@
-# Used by herdr-app.nix (herdr-arc-menu and the package itself).
+# Used by openrig-desk.nix: the desk lead runs herdr-arc. People use herdr-app's
+# ARC dialog (~/.config/herdr-app/mods/jira), which follows the same flow.
 # hmConfig is the Home Manager config: the Claude Code and mise packages and
 # the Atlassian MCP URL come from the modules that own them. systemd and
 # util-linux carry systemd-cat and setsid for the detached `new` and logging.

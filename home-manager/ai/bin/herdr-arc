@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ARC worktrees for a repo, each in its own herdr-app Space running an agent.
-# Run from herdr-arc-menu (herdr-app.nix keys) or a shell; see `usage` below.
+# Run by the openrig desk lead or from a shell; see `usage` below. herdr-app's
+# ARC dialog (Ctrl-Shift-E, ~/.config/herdr-app/mods/jira) does the same natively.
 #
 # Checkouts live under ~/source/worktrees/<repo>/<branch>: devops' .envrc runs
 # `source_up`, and the API keys, GitHub token, and sticky AWS profile come from

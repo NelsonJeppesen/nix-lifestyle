@@ -60,9 +60,10 @@ servers, and log watchers. Keep short noninteractive commands in the tool shell.
   distinct ports to concurrent development servers.
 - Review and integrate one branch at a time. A finished agent or clean working
   tree does not prove commits are merged, pushed, or safe to delete.
-- ARC actions live under Ctrl-Shift-E (`herdr-arc-menu`). After a failed Jira
-  step in ARC close, use the printed `herdr-arc finish` recovery command.
-  It updates Jira without requiring or removing a checkout.
+- ARC actions live under Ctrl-Shift-E (herdr-app's ARC dialog). From a shell,
+  `herdr-arc` does the same; after a failed Jira step in `herdr-arc close`, use
+  the printed `herdr-arc finish` recovery command. It updates Jira without
+  requiring or removing a checkout.
 
 ## Worktree Handoff
 
