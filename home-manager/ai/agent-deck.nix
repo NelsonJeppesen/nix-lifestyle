@@ -10,15 +10,15 @@ let
   # Upstream ships no flake and nixpkgs has no package; build the pinned tag.
   agentDeck = pkgs.buildGoModule {
     pname = "agent-deck";
-    version = "1.16.38";
+    version = "1.16.39";
     src = agent-deck;
-    vendorHash = "sha256-8d56v5csbdGaQku2LR7Twy2fKoXBVPKN9KPHdsithjg=";
+    vendorHash = "sha256-cuiMn9Pd4VQD4KpodLe+Sw+6P+Vou7aCm4NlAmR9Jfc=";
     subPackages = [ "cmd/agent-deck" ];
     env.CGO_ENABLED = 0;
     ldflags = [
       "-s"
       "-w"
-      "-X=main.Version=1.16.38"
+      "-X=main.Version=1.16.39"
     ];
     # The suite requires live tmux servers, unavailable in this sandboxed build.
     doCheck = false;

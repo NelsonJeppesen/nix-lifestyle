@@ -46,12 +46,12 @@
 
     # npm release archives have matching offline dependency locks under ai/.
     openrig = {
-      url = "https://registry.npmjs.org/@openrig/cli/-/cli-0.7.14.tgz";
+      url = "https://registry.npmjs.org/@openrig/cli/-/cli-0.7.19.tgz";
       flake = false;
     };
 
     paperclip = {
-      url = "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1106.0.tgz";
+      url = "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1117.0.tgz";
       flake = false;
     };
 
@@ -61,7 +61,7 @@
     };
 
     agent-deck = {
-      url = "github:asheshgoplani/agent-deck/v1.16.38";
+      url = "github:asheshgoplani/agent-deck/v1.16.39";
       flake = false;
     };
 

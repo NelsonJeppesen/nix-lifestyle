@@ -6,7 +6,7 @@
 }:
 pkgs.buildNpmPackage {
   pname = "openrig";
-  version = "0.7.14";
+  version = "0.7.19";
   src = openrig;
   nodejs = pkgs.nodejs_24;
 
@@ -16,7 +16,7 @@ pkgs.buildNpmPackage {
   '';
 
   npmDepsFetcherVersion = 2;
-  npmDepsHash = "sha256-lf8TmO+HXsq1GyoINT0REN3gEEWOvC2y/EI4S8gUtvw=";
+  npmDepsHash = "sha256-hzohxlDcff9AH8VHYYt6VNtT4KbjDhkuH3gnTfpcdLI=";
   dontNpmBuild = true;
   npmFlags = [ "--ignore-scripts" ];
   nativeBuildInputs = [ pkgs.python3 ];

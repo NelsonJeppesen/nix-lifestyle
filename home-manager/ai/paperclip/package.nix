@@ -6,7 +6,7 @@
 }:
 pkgs.buildNpmPackage {
   pname = "paperclipai";
-  version = "2026.1106.0";
+  version = "2026.1117.0";
   src = paperclip;
   nodejs = pkgs.nodejs_24;
 
@@ -32,7 +32,7 @@ pkgs.buildNpmPackage {
   '';
 
   npmDepsFetcherVersion = 2;
-  npmDepsHash = "sha256-J06mlgHPsDkwL3cC6bw42Lo4WBNQHwbncDJCwHUZcAY=";
+  npmDepsHash = "sha256-2hYe2xopUpL0QqQ3cWAr7RouQEUJ16H05TV4xTfb2gI=";
   dontNpmBuild = true;
   dontNpmPrune = true;
   npmFlags = [ "--ignore-scripts" ];

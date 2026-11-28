@@ -23,16 +23,16 @@
     "agent-deck": {
       "flake": false,
       "locked": {
-        "lastModified": 1794066795,
-        "narHash": "sha256-fvJaRcWtaFKdFbyPJOYKU95gerpeWL819Ol0e8Y7c8k=",
+        "lastModified": 1794698084,
+        "narHash": "sha256-WqbT4/4vIIgAvqq9Ikv+2kn1r31m4D8yjYEYzFC5A8U=",
         "owner": "asheshgoplani",
         "repo": "agent-deck",
-        "rev": "6c4853329d8c327d5f90a8e9a3ca0d3d0a841b47",
+        "rev": "d62c2898d623e5353392a06f9a77c19f97b33438",
         "type": "github"
       },
       "original": {
         "owner": "asheshgoplani",
-        "ref": "v1.16.38",
+        "ref": "v1.16.39",
         "repo": "agent-deck",
         "type": "github"
       }
@@ -116,11 +116,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794963576,
-        "narHash": "sha256-+CPrP74GDJ63f7bgEFC9Av4hbxc7K9WUNv1ZVRifRe8=",
+        "lastModified": 1795748630,
+        "narHash": "sha256-J1iQ1QMnkFwZFXnlPt2t3Qx7TsGjw08/0L3QMqNt+Wg=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "2b13c9cb3aa20653e6f8ee0b7f8331a53ea9b0a9",
+        "rev": "54f903fdaaf5d5720ed36706fe75332af69eb793",
         "type": "github"
       },
       "original": {
@@ -151,11 +151,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794739050,
-        "narHash": "sha256-PCGNIyAydZcdUXCxEXTjrS1+wWS+k9E+ENqBkUK2Mpg=",
+        "lastModified": 1795345257,
+        "narHash": "sha256-p1dA8lUFQTLJfDI2gaTZQ+CcMKw3nxvyHNbwpVMy2rY=",
         "owner": "nix-community",
         "repo": "nix-index-database",
-        "rev": "9bd074026d6db75b59aae8cd6071b5f2fe27a36c",
+        "rev": "905f3e6f1e78165e79457c0bbe7ec4b885a5fce1",
         "type": "github"
       },
       "original": {
@@ -166,11 +166,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1794890597,
-        "narHash": "sha256-lME2lHoDHAaSHP3/okgiVoJ0icVEvsQH8LeU3We7tcc=",
+        "lastModified": 1795234589,
+        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "04906337b6d53e8bb0eaf0470ae9f070a4d4eb55",
+        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
         "type": "github"
       },
       "original": {
@@ -189,11 +189,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794941510,
-        "narHash": "sha256-iZtLZ2bh2F1dvxiYYQNhXZTy7c2Lw9DpkD+Laq/pcog=",
+        "lastModified": 1795728245,
+        "narHash": "sha256-b6aWfz15e6TTc+soIryw4cUVUU4U/DD/Rq3FU2RisTg=",
         "owner": "NotAShelf",
         "repo": "nvf",
-        "rev": "f6a21f9c22e9ddf9cf88f9faf31d82985058ba14",
+        "rev": "ee07579419e4e020c017b2d9817d8245d167a6fb",
         "type": "github"
       },
       "original": {
@@ -222,26 +222,26 @@
       "flake": false,
       "locked": {
         "lastModified": 499162500,
-        "narHash": "sha256-bzgu0w220B9xnZEuZMXC5MJF5AUydvEjE9RApGfl1Hc=",
+        "narHash": "sha256-uf/MFtglDf9zFgxpWUybhb/folMLxnjJGZ58JsZdGBw=",
         "type": "tarball",
-        "url": "https://registry.npmjs.org/@openrig/cli/-/cli-0.7.14.tgz"
+        "url": "https://registry.npmjs.org/@openrig/cli/-/cli-0.7.19.tgz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://registry.npmjs.org/@openrig/cli/-/cli-0.7.14.tgz"
+        "url": "https://registry.npmjs.org/@openrig/cli/-/cli-0.7.19.tgz"
       }
     },
     "paperclip": {
       "flake": false,
       "locked": {
         "lastModified": 499162500,
-        "narHash": "sha256-V0f968gbbLnAYHAeHoMJfjGTEdvWHtxfVnqBW9EZbXs=",
+        "narHash": "sha256-2INCNbhUSXYQpIncya91hxmrwW1W4fAAcov7SgNbFWI=",
         "type": "tarball",
-        "url": "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1106.0.tgz"
+        "url": "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1117.0.tgz"
       },
       "original": {
         "type": "tarball",
-        "url": "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1106.0.tgz"
+        "url": "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1117.0.tgz"
       }
     },
     "pi-mcp-adapter": {
