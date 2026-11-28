@@ -30,22 +30,6 @@
   };
 
   programs.gnome-shell.extensions = [
-    {
-      # nixpkgs packages clipboard-indicator v71, which calls
-      # Clutter.get_default_backend() and sets St.BoxLayout:vertical; GNOME
-      # Shell 51 removed both, so enable() throws and the panel icon never
-      # appears. v72 ports it to GNOME 51
-      # (https://github.com/Tudmotu/gnome-shell-extension-clipboard-indicator/pull/641).
-      # Drop this override once pkgs.gnomeExtensions.clipboard-indicator is
-      # v72 or later.
-      package = pkgs.gnomeExtensions.clipboard-indicator.overrideAttrs {
-        version = "72";
-        src = pkgs.fetchzip {
-          url = "https://extensions.gnome.org/extension-data/clipboard-indicatortudmotu.com.v72.shell-extension.zip";
-          hash = "sha256-NX3JtWrehr1cbqG+JwK4V+qWs2if1tbFJHwXF+l5/Ww=";
-          stripRoot = false;
-        };
-      };
-    }
+    { package = pkgs.gnomeExtensions.clipboard-indicator; }
   ];
 }
