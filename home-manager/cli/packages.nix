@@ -1,5 +1,21 @@
 # Install general CLI tools; feature-specific tools belong in their own modules.
-{ pkgs, ... }: {
+{ pkgs, ... }:
+{
+  # Workaround: on nixpkgs 27.05 (GHC 9.12, Cabal 3.14) hadolint 2.15.1 fails to
+  # configure because spdx 1.1.0.1 excludes Cabal-syntax 3.14 and
+  # language-docker 16.0.0 excludes the bundled time. Both build once their
+  # version bounds are dropped. An overlay is required because nvf's Docker
+  # diagnostics use pkgs.hadolint directly. Remove when nixpkgs' hadolint builds
+  # unmodified (`nix build nixpkgs#hadolint`).
+  nixpkgs.overlays = [
+    (final: prev: {
+      hadolint = prev.hadolint.override {
+        spdx = prev.haskell.lib.compose.doJailbreak prev.haskellPackages.spdx;
+        language-docker = prev.haskell.lib.compose.doJailbreak prev.haskellPackages.language-docker;
+      };
+    })
+  ];
+
   home.packages = [
     pkgs.kafkactl # Kafka CLI
     #pkgs.amber-lang # Bash compiler
