@@ -18,7 +18,7 @@ See `nixos/AGENTS.md` and `home-manager/doc/AGENTS.md` for layer-specific rules.
 - "Test" = successful dry build with no activation; no other test suite exists
 
 ## CONVENTIONS (deviations from generic Nix style)
-- Files: hyphen-case (`opencode.nix`, `lg-gram-pro-17-2025.nix`); attrs: snake_case
+- Files: hyphen-case (`claude-code.nix`, `lg-gram-pro-17-2025.nix`); attrs: snake_case
 - Module body order: enable flags + package lists first, then large blobs (Lua, `extraConfig`) last
 - Imports order: builtins/pkgs → local `profiles/`/`machines/` → flake inputs via `specialArgs`
 - External deps: add as a flake input and pass through `specialArgs` (see `nixos/flake.nix` `mkSystem` for `agenix` + `disko`); do NOT introduce new `builtins.fetchGit`/`fetchTarball` calls
@@ -55,4 +55,4 @@ See `nixos/AGENTS.md` and `home-manager/doc/AGENTS.md` for layer-specific rules.
 - Keep a current task handoff at `git rev-parse --git-path HANDOFF.md`; use `~/.config/herdr-app/worktree-handoff.md` as the template. Record owner, exact path/branch/HEAD, scope, acceptance commands/results, running services/ports, next action, and integration status. Update the snapshot in place; do not store credentials or a chronological log.
 - Validate the actual task checkout: from its root, run `bash home-manager/cli/dotfiles/update -n --system-flake "$PWD/nixos" --home-flake "$PWD/home-manager"`. Use an explicit hostname for the other laptop. A dry build plans dependencies; package changes also need relevant real build checks.
 - Start with two concurrent editing agents when parallel work is requested; increase only with responsive interaction, acceptable build latency, and low memory/IO pressure. The 8 GiB laptop should run fewer heavy builds. Assign distinct mutable output directories and development ports.
-- Integrate reviewed commits serially in a designated integration checkout and rerun affected checks. Confirm both a clean tree and saved/integrated commits before deleting a worktree. If ARC's Jira step fails after local cleanup, move the ticket to Done from herdr-app's Jira board or sidebar (right-click it) without recreating the checkout; with the desk rig enabled, `herdr-arc finish REPO KEY_OR_BRANCH` does the same from a shell.
+- Integrate reviewed commits serially in a designated integration checkout and rerun affected checks. Confirm both a clean tree and saved/integrated commits before deleting a worktree. If ARC's Jira step fails after local cleanup, move the ticket to Done from herdr-app's Jira board or sidebar (right-click it) without recreating the checkout.

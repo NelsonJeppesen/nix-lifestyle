@@ -2,7 +2,7 @@
 #
 # NixOS replaces /lib64/ld-linux-x86-64.so.2 with a stub that prints a help
 # message and exits. Programs downloaded as pre-built generic-Linux binaries
-# (npm-fetched native runtimes, language servers, opencode's plan-annotator,
+# (npm-fetched native runtimes, language servers,
 # VSCode remote helpers, Bun's standalone bins, etc.) trip on the stub.
 #
 # `programs.nix-ld` swaps the stub for a real loader and exposes a configurable

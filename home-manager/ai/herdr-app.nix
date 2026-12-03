@@ -5,7 +5,7 @@
 # Everything about the window itself lives in ~/.config/herdr-app as plain,
 # live-reloaded files, not here: keys.json, the herdr-jira layout, the jira
 # mod (ARC sidebar, board, Closeout, and the ARC dialog on Ctrl-Shift-E /
-# Ctrl-Shift-W that replaced herdr-arc-menu), the flock bar, and
+# Ctrl-Shift-W), the flock bar, and
 # worktree-handoff.md. State lives in ~/.config/herdr-app and ~/.config/herdr-core.
 {
   lib,
@@ -30,8 +30,8 @@ let
       ${lib.getExe' pkgs.herdr-core "hc"} --skill
   '';
 
-  # Each skill under every agent's user skill folder: Claude Code, Codex
-  # (~/.agents/skills) and OpenCode.
+  # Each skill under every agent's user skill folder: Claude Code and Codex
+  # (~/.agents/skills).
   skillLinks = lib.listToAttrs (
     lib.concatMap
       (
@@ -44,7 +44,6 @@ let
       [
         ".claude/skills"
         ".agents/skills"
-        ".config/opencode/skills"
       ]
   );
 in

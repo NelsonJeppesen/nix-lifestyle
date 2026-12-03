@@ -89,7 +89,7 @@ in
     # direnv: automatically load/unload .envrc environment variables per directory
     direnv = {
       enable = true;
-      # Task worktrees (herdr-app's ARC dialog, herdr-arc): trust their .envrc
+      # Task worktrees (herdr-app's ARC dialog): trust their .envrc
       # without a per-checkout `direnv allow`.
       config.whitelist.prefix = [ "${config.home.homeDirectory}/source/worktrees" ];
     };

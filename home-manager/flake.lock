@@ -7,33 +7,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1792507013,
-        "narHash": "sha256-8tKjSQajD3mUND1GaAuaWTcuyUpgcGsh5V+l4ibzC7U=",
+        "lastModified": 1795823210,
+        "narHash": "sha256-yPlK2RCDORlzdflKxIudPZ1fspEGTvHxrdUl54R1mOk=",
         "owner": "ryantm",
         "repo": "agenix",
-        "rev": "5e5b88a0c8e56f291a108c2fe9934054d9745b2e",
+        "rev": "60b6a60f2503f93d131b74c2f7f8600dc6ffbb28",
         "type": "github"
       },
       "original": {
         "owner": "ryantm",
         "repo": "agenix",
-        "type": "github"
-      }
-    },
-    "agent-deck": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794698084,
-        "narHash": "sha256-WqbT4/4vIIgAvqq9Ikv+2kn1r31m4D8yjYEYzFC5A8U=",
-        "owner": "asheshgoplani",
-        "repo": "agent-deck",
-        "rev": "d62c2898d623e5353392a06f9a77c19f97b33438",
-        "type": "github"
-      },
-      "original": {
-        "owner": "asheshgoplani",
-        "ref": "v1.16.39",
-        "repo": "agent-deck",
         "type": "github"
       }
     },
@@ -116,11 +99,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795748630,
-        "narHash": "sha256-J1iQ1QMnkFwZFXnlPt2t3Qx7TsGjw08/0L3QMqNt+Wg=",
+        "lastModified": 1796309565,
+        "narHash": "sha256-iWVYnOfaPAyAwOsmObU2mZxdvAm70yruQ+hnThl5syw=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "54f903fdaaf5d5720ed36706fe75332af69eb793",
+        "rev": "782454e2b534532bf0dfbd23227cd9c98a7a7f28",
         "type": "github"
       },
       "original": {
@@ -151,11 +134,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795345257,
-        "narHash": "sha256-p1dA8lUFQTLJfDI2gaTZQ+CcMKw3nxvyHNbwpVMy2rY=",
+        "lastModified": 1796022594,
+        "narHash": "sha256-Qe8pt4CGwko+PM9q69RPUXo2SzxUH7IRA0hUMj6rzn4=",
         "owner": "nix-community",
         "repo": "nix-index-database",
-        "rev": "905f3e6f1e78165e79457c0bbe7ec4b885a5fce1",
+        "rev": "dc814325a5da6712f1eaa5f99cfa5f9ce4aa3cb5",
         "type": "github"
       },
       "original": {
@@ -166,11 +149,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1795234589,
-        "narHash": "sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo=",
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "2786a2a72088ecf32aea5b3ec52099e6a7cff78f",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
         "type": "github"
       },
       "original": {
@@ -189,93 +172,28 @@
         ]
       },
       "locked": {
-        "lastModified": 1795728245,
-        "narHash": "sha256-b6aWfz15e6TTc+soIryw4cUVUU4U/DD/Rq3FU2RisTg=",
+        "lastModified": 1796224063,
+        "narHash": "sha256-2+JsZxR3GzRDrThGKZOyG+LMeAfH0stib7RLyY8xbZ0=",
         "owner": "NotAShelf",
         "repo": "nvf",
-        "rev": "ee07579419e4e020c017b2d9817d8245d167a6fb",
+        "rev": "9dc5dde27c3b41162f0762d6ad216e611c323379",
         "type": "github"
       },
       "original": {
         "owner": "NotAShelf",
         "repo": "nvf",
-        "type": "github"
-      }
-    },
-    "open-ralph-wiggum": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1780416820,
-        "narHash": "sha256-qe8+Wr+4JkUU6yUN0zw49aLNct7eOBOF2YSNVbzPy/M=",
-        "owner": "Th0rgal",
-        "repo": "open-ralph-wiggum",
-        "rev": "7559f267b227d74d82776048697615536c2a6b2a",
-        "type": "github"
-      },
-      "original": {
-        "owner": "Th0rgal",
-        "repo": "open-ralph-wiggum",
-        "type": "github"
-      }
-    },
-    "openrig": {
-      "flake": false,
-      "locked": {
-        "lastModified": 499162500,
-        "narHash": "sha256-uf/MFtglDf9zFgxpWUybhb/folMLxnjJGZ58JsZdGBw=",
-        "type": "tarball",
-        "url": "https://registry.npmjs.org/@openrig/cli/-/cli-0.7.19.tgz"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://registry.npmjs.org/@openrig/cli/-/cli-0.7.19.tgz"
-      }
-    },
-    "paperclip": {
-      "flake": false,
-      "locked": {
-        "lastModified": 499162500,
-        "narHash": "sha256-2INCNbhUSXYQpIncya91hxmrwW1W4fAAcov7SgNbFWI=",
-        "type": "tarball",
-        "url": "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1117.0.tgz"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1117.0.tgz"
-      }
-    },
-    "pi-mcp-adapter": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1793770820,
-        "narHash": "sha256-OyHd9Se7HDjbu8K668Q8/Z+sq83apfqHoKn72N8PBqg=",
-        "owner": "nicobailon",
-        "repo": "pi-mcp-adapter",
-        "rev": "0beff98460567cd228ae08d99db5f169a1ad3034",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nicobailon",
-        "ref": "v7.0.1",
-        "repo": "pi-mcp-adapter",
         "type": "github"
       }
     },
     "root": {
       "inputs": {
         "agenix": "agenix",
-        "agent-deck": "agent-deck",
         "gitalias": "gitalias",
         "gnome-github-notifications-redux": "gnome-github-notifications-redux",
         "home-manager": "home-manager",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs",
-        "nvf": "nvf",
-        "open-ralph-wiggum": "open-ralph-wiggum",
-        "openrig": "openrig",
-        "paperclip": "paperclip",
-        "pi-mcp-adapter": "pi-mcp-adapter",
-        "workiq": "workiq"
+        "nvf": "nvf"
       }
     },
     "systems": {
@@ -291,19 +209,6 @@
         "owner": "nix-systems",
         "repo": "default",
         "type": "github"
-      }
-    },
-    "workiq": {
-      "flake": false,
-      "locked": {
-        "lastModified": 499162500,
-        "narHash": "sha256-vehjZ0liAKrM3M5n3G/Bn1xNznrTvRfDmrwvarED2do=",
-        "type": "tarball",
-        "url": "https://registry.npmjs.org/@microsoft/workiq/-/workiq-1.0.1.tgz"
-      },
-      "original": {
-        "type": "tarball",
-        "url": "https://registry.npmjs.org/@microsoft/workiq/-/workiq-1.0.1.tgz"
       }
     }
   },

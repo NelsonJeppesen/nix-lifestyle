@@ -24,12 +24,6 @@ in
     enable = true;
 
     servers = {
-      # Atlassian remote MCP (Jira / Confluence Cloud).
-      atlassian = {
-        url = "https://mcp.atlassian.com/v1/mcp";
-        enabled = true;
-      };
-
       # GitHub repos, PRs, issues, and actions. Token via the wrapper above.
       github = {
         command = lib.getExe githubMcpServer;

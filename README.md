@@ -109,7 +109,6 @@ Examples currently wired up:
 - **Firefox/Chrome/Electron**: explicit media and rendering preferences with default background scheduling and V8 memory management
 - **GNOME**: CapsLock → Super (via keyd), heavy dconf/keybinding remap, run-or-raise shortcuts
 - **Herdr (herdr-app)**: one desktop window (`Super+E`); Herdr Spaces own task worktrees, tabs, and agents, which herdr-core (`hc`) keeps alive when the window closes
-- **Kitty + agent-deck**: a second Kitty window (`Super+A`) runs agent-deck, a tmux-backed dashboard of agent sessions
 - **Neovim**: nvf (`home-manager/neovim/nvf.nix`) — every plugin and language server is an explicit
   Nix option. No Lua config directory, nothing installs at runtime
 - **Shell**: Atuin (self-hostable history sync), fuzzy AWS profile/region pickers, terraform state helpers, kubectx in starship right prompt
@@ -122,8 +121,7 @@ Examples currently wired up:
 |------------------------------|----------------------------|
 | Update everything            | `update`; `update -n` previews both build plans |
 | Open Herdr                   | `Super+E`                  |
-| New Claude Code / OpenCode / Codex / shell tab | `Ctrl+Shift+Y` / `O` / `X` / `S` (in Herdr) |
-| Open agent-deck dashboard    | `Super+A`                  |
+| New Claude Code / Codex / shell tab | `Ctrl+Shift+Y` / `X` / `S` (in Herdr) |
 | New/existing ARC worktree    | `Ctrl+Shift+E` (in Herdr)  |
 | Close ARC worktree + ticket  | `Ctrl+Shift+W` (in Herdr)  |
 | Global grep (nvim)           | `<leader>fg` (Telescope)   |

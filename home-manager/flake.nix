@@ -34,37 +34,6 @@
       flake = false;
     };
 
-    open-ralph-wiggum = {
-      url = "github:Th0rgal/open-ralph-wiggum";
-      flake = false;
-    };
-
-    pi-mcp-adapter = {
-      url = "github:nicobailon/pi-mcp-adapter/v7.0.1";
-      flake = false;
-    };
-
-    # npm release archives have matching offline dependency locks under ai/.
-    openrig = {
-      url = "https://registry.npmjs.org/@openrig/cli/-/cli-0.7.19.tgz";
-      flake = false;
-    };
-
-    paperclip = {
-      url = "https://registry.npmjs.org/paperclipai/-/paperclipai-2026.1117.0.tgz";
-      flake = false;
-    };
-
-    workiq = {
-      url = "https://registry.npmjs.org/@microsoft/workiq/-/workiq-1.0.1.tgz";
-      flake = false;
-    };
-
-    agent-deck = {
-      url = "github:asheshgoplani/agent-deck/v1.16.39";
-      flake = false;
-    };
-
     # The notification extension's review branch supplies its Nix package.
     gnome-github-notifications-redux = {
       url = "github:NelsonJeppesen/gnome-github-notifications-redux/review-01";
@@ -81,12 +50,6 @@
       gitalias,
       nix-index-database,
       gnome-github-notifications-redux,
-      open-ralph-wiggum,
-      pi-mcp-adapter,
-      openrig,
-      paperclip,
-      workiq,
-      agent-deck,
       ...
     }:
     let
@@ -114,12 +77,6 @@
             gitalias
             nix-index-database
             gnome-github-notifications-redux
-            open-ralph-wiggum
-            pi-mcp-adapter
-            openrig
-            paperclip
-            workiq
-            agent-deck
             ;
         };
       };

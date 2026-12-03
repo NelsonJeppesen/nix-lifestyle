@@ -1,6 +1,6 @@
 # Home Manager Tooling Reference
 
-This is the practical reference for Git, pull requests, OpenCode, Herdr,
+This is the practical reference for Git, pull requests, Herdr,
 Neovim, and the supporting shell tools. The current configuration is
 authoritative; Git and the changelog hold change history. Focused references:
 
@@ -17,12 +17,9 @@ authoritative; Git and the changelog hold change history. Focused references:
 | Browse your PRs and review requests | `gh-dash` |
 | Open unstaged and untracked files in Neovim | `vu` |
 | Open files changed from local `main` in Neovim | `vm` |
-| Resume the last OpenCode conversation | `oc` |
-| Pick a recent OpenCode conversation | `os` |
-| Open an agent or shell in a new Herdr tab | `Ctrl-Shift-y` Claude Code, `-o` OpenCode, `-x` Codex, `-s` shell |
+| Open an agent or shell in a new Herdr tab | `Ctrl-Shift-y` Claude Code, `-x` Codex, `-s` shell |
 | Start DevOps work on an ARC ticket in its own worktree | `Ctrl-Shift-e` in Herdr, then New ticket + worktree / Worktree for my open ticket / Open worktree |
 | Finish an ARC worktree: remove the checkout, mark the ticket Done | `Ctrl-Shift-w` in Herdr |
-| Watch every agent session from one dashboard | `Super-a` (Agent Deck window) or `ad` |
 | Split work across parallel agent threads | Separate Herdr Spaces/worktrees; helpers through `hc run --bg` |
 | Navigate to a known project | `z NAME` or `cd ~NAME` |
 | Search source structurally | `ast-grep` |
@@ -81,39 +78,17 @@ Current defaults relevant to daily work:
 `git open` only supports a GitHub `origin`; its optional path is not URL
 escaped, and detached HEAD behavior is limited.
 
-## OpenCode
+## MCP servers
 
-### Starting and resuming
-
-| Command | Action |
-| --- | --- |
-| `o` | Start OpenCode |
-| `oc` | Continue the previous conversation |
-| `os` | fzf-pick one of the 16 most recently updated sessions |
-| `ou` | Remove cached OpenCode plugin npm packages |
-| `Ctrl-Shift-o` | Open OpenCode in a new Herdr tab at the active directory |
-
-The Home Manager default model is `github-copilot/gpt-5.6-sol`. A
-repository-local `opencode.json` can override it. Inspect the active client
-configuration when a model or tool differs from the managed defaults.
-
-OpenCode pre-allows external file access under `~/source/**` and `~/tmp/**`.
-This removes repetitive directory prompts; it is not permission to expose
-credentials, escalate privileges, or perform arbitrary destructive actions.
-
-There are no custom agent definitions in `ai/opencode.nix`.
-
-### MCP servers
+`ai/mcp.nix` holds the shared catalogue that Claude Code and Codex load.
 
 <!-- markdownlint-disable MD013 -->
 
-| Server | OpenCode | Notes |
+| Server | State | Notes |
 | --- | ---: | --- |
-| Atlassian | Enabled | Interactive OAuth for Jira/Confluence |
 | GitHub | Enabled | Uses `GITHUB_TOKEN`; PR, issue, repository, and Actions tools |
 | Terraform | Enabled | Registry/provider/module documentation tools |
 | Memory | Enabled | Persistent graph at `~/.local/share/mcp-memory/memory.json` |
-| WorkIQ | Enabled | Microsoft 365 queries; tenant consent may be required |
 | Kubernetes | Disabled | Enable deliberately when cluster access is needed |
 
 <!-- markdownlint-enable MD013 -->
@@ -125,11 +100,6 @@ a declared tool is absent.
 Persistent memory is shared across sessions. Store durable conventions,
 architectural decisions, stable environment facts, and recurring gotchas.
 Never store secrets, tokens, transient status, or large file contents.
-
-## Pi
-
-Disabled: `ai/default.nix` leaves `pi.nix` commented out. Enable that import
-and rebuild to get `p` / `pc` and Pi's lazy MCP servers back.
 
 ## Herdr
 
@@ -167,7 +137,7 @@ herdr-app reloads it live. `Ctrl-?` shows the live keymap.
 | `Ctrl-Shift-Enter` / `d` | Split right / down |
 | `Ctrl-Shift-Backspace` | Close pane |
 | `Ctrl-Shift-z` | Zoom pane |
-| `Ctrl-Shift-y` / `o` / `x` / `s` | Claude Code / OpenCode / Codex / shell tab at the focused folder |
+| `Ctrl-Shift-y` / `x` / `s` | Claude Code / Codex / shell tab at the focused folder |
 | `Ctrl-Shift-e` | ARC dialog (herdr-app's jira mod) |
 | `Ctrl-Shift-w` | ARC: close this Space's worktree + ticket |
 | `Ctrl-Shift-p` | Command palette |
@@ -181,8 +151,7 @@ Terminals keep `Ctrl-Shift-c/v` for the clipboard and `Ctrl-Shift-f` for search.
 
 ### Rules for agents
 
-`doc/herdr-policy.md` (in OpenCode's instructions) and the `herdr-app` and `hc`
-skills, installed for Claude Code, Codex and OpenCode, cover how agents drive
+The `herdr-app` and `hc` skills, installed for Claude Code and Codex, cover how agents drive
 Herdr: only inside it (`HC_TERMINAL_ID` set), visible tabs for anything
 interactive, `hc run --bg` and `hc wait` for helpers and slow commands, and never
 answering authentication or permission prompts for the user.
@@ -215,10 +184,6 @@ REST API with `JIRA_EMAIL` and `JIRA_API_TOKEN` from `~/source/.envrc` (direnv).
   `direnv allow`. Each new checkout also gets `mise trust`, its submodules from
   the main checkout's objects, and copies of `.envrc.local` and
   `.claude/settings.local.json`.
-- `herdr-arc` (`ai/bin/herdr-arc`, installed by `ai/openrig-desk.nix`) is the
-  same flow as a shell command, for the desk lead and scripts; it uses Claude
-  Code with the Atlassian MCP for Jira. If Jira fails after a checkout is gone,
-  `herdr-arc finish ~/source/devops ARC-1234` retries only the transition.
 
 ## Parallel worktrees without losing context
 
@@ -286,85 +251,6 @@ checkouts isolate files, not credentials or execution privileges. See the
 [Git worktree manual](https://git-scm.com/docs/git-worktree) for shared state and
 worktree lifecycle details.
 
-## OpenRig and Paperclip
-
-Disabled: `ai/default.nix` leaves `openrig.nix`, `openrig-desk.nix` and
-`paperclip.nix` commented out. Their packages and flake inputs stay pinned so
-enabling an import and rebuilding brings one back.
-
-## Agent Deck
-
-Agent Deck is the alternative to Herdr for agent work: one dashboard of agent
-sessions, each running in its own tmux session. It gets its own Kitty window
-with class `agent-deck`, so run-or-raise on `Super-a` finds it.
-
-### Commands
-
-| Command | Action |
-| --- | --- |
-| `Super-a` | Raise or launch the Agent Deck Kitty window |
-| `kitty-agent-deck` | Launch that window from a shell |
-| `ad` | Run the dashboard in the current terminal |
-| `ad add . -c opencode` | Add the current directory as an OpenCode session |
-| `ad pi-hooks install` | Install the Pi status extension (one time, manual) |
-
-### Dashboard keys
-
-| Key | Action |
-| --- | --- |
-| `n` | New session (`Enter` advances fields; `Ctrl-s` creates) |
-| `Enter` | Attach to the selected session |
-| `Ctrl-q` | Detach back to the dashboard |
-| `f` / `F` | Fork (quick / dialog) |
-| `/` | Fuzzy-search sessions |
-| `r` / `R` | Rename / restart |
-| `d` | Delete |
-| `?` | Full help |
-
-Inside a session the tmux prefix is `Ctrl-b`; `Ctrl-b 1..6` jumps to a
-session waiting for input.
-
-### Managed behavior
-
-- Nix owns the version. Update checks, auto-install, and self-restart are off;
-  bump the `agent-deck` flake input and `vendorHash` instead of running
-  `agent-deck update`.
-- `config.toml` is a read-only Home Manager file, so the TUI settings panel
-  (`S`) cannot save. Edit `ai/agent-deck.nix`.
-- Agents start through an interactive zsh (`launch_shell`), so they see the
-  same session variables and MCP tokens as a Herdr terminal.
-- Telemetry is disabled and its consent prompt never appears.
-- The first TUI start asks before adding status hooks to
-  `~/.claude/settings.json`. The hook runs the bare `agent-deck hook-handler`
-  through `PATH`, so it survives Nix store path changes.
-
-## OpenCode Web Access
-
-### Laptop service through Cloudflare
-
-Home Manager runs OpenCode's web UI on loopback:
-
-```text
-127.0.0.1:4097
-```
-
-Port 4097 avoids the normal interactive server's port 4096. A per-host
-`cloudflared` user service connects it to Cloudflare Tunnel and Zero Trust
-Access. Cloudflare email OTP is the authentication boundary; OpenCode itself is
-not. The core UI uses server-sent events, which work through the Access cookie.
-
-Configured hostnames:
-
-| NixOS host | Public hostname |
-| --- | --- |
-| `lg-gram-14-2022` | `lg-gram-14-oc.jeppesen.io` |
-| `lg-gram-pro-17-2025` | `lg-gram-17-oc.jeppesen.io` |
-
-An unmapped host starts no connector. A mapped host with a missing token causes
-the tunnel unit to exit without retrying; provision its token and start it
-explicitly when ready. Tunnel/DNS/Access infrastructure is managed
-outside this repository in `~/source/personal/terraform/core/`.
-
 ## Neovim
 
 `nvim`, `vim`, and `vi` use the nvf configuration in `neovim/nvf.nix`.
@@ -375,8 +261,7 @@ shows diagnostics. Formatting and extra diagnostics are enabled through
 nvf's language modules. Language settings are explicit in `neovim/nvf.nix`;
 installing a CLI language server does not enable it in the editor.
 
-Avante is enabled. Copilot and opencode.nvim are not enabled; use OpenCode
-from Herdr.
+Avante is enabled. Copilot is not enabled; run coding agents from Herdr.
 
 See `doc/neovim-cheatsheet.md` for shortcuts and enabled languages.
 
@@ -457,10 +342,10 @@ without adding it permanently to Home Manager.
 
 ## Troubleshooting
 
-### OpenCode cannot use GitHub tools
+### An agent cannot use GitHub tools
 
-- Confirm `GITHUB_TOKEN` is exported in the OpenCode process environment.
-- Restart OpenCode after changing Home Manager MCP configuration.
+- Confirm `GITHUB_TOKEN` is exported in the agent's process environment.
+- Restart the agent after changing Home Manager MCP configuration.
 - Use `gh auth status` to diagnose the underlying authentication.
 
 ### Neovim does not show lint diagnostics
@@ -476,7 +361,7 @@ Create or fetch a local `main` ref, or use `vu` when the intended scope is only
 unstaged and untracked work. `vm` intentionally does not infer a remote default
 branch.
 
-### Long-running OpenCode work stops after locking the laptop
+### Long-running agent work stops after locking the laptop
 
 On AC power, GNOME locks/blanks after 15 minutes and automatically suspends
 after two hours of idle time (`7200` seconds). Battery suspend uses its own
@@ -490,12 +375,8 @@ policy. A lock does not keep a long-running job awake through suspend.
 | --- | --- |
 | Git | `cli/git.nix` |
 | GitHub dashboard | `cli/gh-dash.nix` |
-| OpenCode and MCP servers | `ai/opencode.nix` |
-| Pi and its MCP adapter (disabled) | `ai/pi.nix` |
-| Herdr | `ai/herdr-app.nix` (programs, skills), `~/.config/herdr-app` (keys, layouts, mods), `doc/herdr-policy.md`; `herdr-arc` in `ai/openrig-desk.nix` |
-| Agent Deck | `ai/agent-deck.nix`, `gnome/dotfiles/shortcuts.conf` |
-| Paperclip (disabled) | `ai/paperclip.nix`, `ai/paperclip/package.nix`, `ai/paperclip/package-lock.json` |
-| OpenRig (disabled) | `ai/openrig.nix`, `ai/openrig-desk.nix`, `ai/openrig/package.nix`, `ai/openrig/package-lock.json` |
+| MCP servers | `ai/mcp.nix` |
+| Herdr | `ai/herdr-app.nix` (programs, skills), `~/.config/herdr-app` (keys, layouts, mods) |
 | Neovim | `neovim/nvf.nix`, `doc/neovim-cheatsheet.md` |
 | zoxide and shell helpers | `cli/zoxide.nix`, `cli/zsh.nix`, `cli/dotfiles/zsh-named-dirs.zsh` |
 | bat | `cli/bat.nix` |
