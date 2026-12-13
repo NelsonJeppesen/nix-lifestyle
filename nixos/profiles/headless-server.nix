@@ -96,6 +96,7 @@
     linger = true;
     openssh.authorizedKeys.keys = [
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGXCxOtyuxSM3W1bY38x9GxuCFSe9VsN6NpamKxboJAW"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINHhwY2dNQ95R9d4I3eU+6170WEvc2alHWWJFtcEfRav herdr-mobile"
     ];
   };
 
