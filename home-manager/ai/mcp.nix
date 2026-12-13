@@ -31,13 +31,6 @@ in
         enabled = true;
       };
 
-      # Terraform registry: modules, providers, and docs search.
-      terraform = {
-        command = lib.getExe pkgs.terraform-mcp-server;
-        args = [ "stdio" ];
-        enabled = true;
-      };
-
       # Persistent knowledge-graph memory across sessions.
       memory = {
         command = lib.getExe pkgs.mcp-server-memory;
@@ -47,6 +40,11 @@ in
 
       # Leave disabled servers commented to keep Claude settings writable.
       # k8s.command = lib.getExe pkgs.mcp-k8s-go;
+      # Terraform registry search; repos that need it declare it in .mcp.json.
+      # terraform = {
+      #   command = lib.getExe pkgs.terraform-mcp-server;
+      #   args = [ "stdio" ];
+      # };
     };
   };
 
