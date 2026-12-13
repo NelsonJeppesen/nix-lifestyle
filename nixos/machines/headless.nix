@@ -16,6 +16,7 @@
     ../profiles/intel.nix
     ../profiles/lg_gram_common.nix
     ../profiles/networking.nix
+    ../profiles/nix-ld.nix
     ../profiles/tailscale.nix
     ../profiles/x86_64.nix
   ];
