@@ -25,7 +25,7 @@
 
   # The KMS driver (xe or i915) differs per host, so each machine file picks
   # it: force_probe, blacklist and boot.initrd.kernelModules. Loading it in
-  # initrd lets Plymouth start on the real KMS driver instead of flipping
+  # initrd puts the boot console on the real KMS driver instead of flipping
   # from simpledrm mid-boot.
 
   boot.initrd.availableKernelModules = [

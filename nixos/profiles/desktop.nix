@@ -1,11 +1,11 @@
-# desktop.nix - Workstation/laptop baseline (audio, BT, boot, splash)
+# desktop.nix - Workstation/laptop baseline (audio, BT, boot)
 #
 # Sets up:
 # - Logitech wireless (Solaar), Bluetooth, PipeWire (replaces PulseAudio)
 # - systemd-boot loader with firmware-selected console resolution
-# - Quiet boot kernel params so the splash owns the screen end-to-end
+# - Quiet boot kernel params so the boot console stays clean
 #
-# Machines import chrome-policies.nix and plymouth.nix beside
+# Machines import chrome-policies.nix and bootvine.nix beside
 # this one; profiles stay leaf (nixos/AGENTS.md).
 { ... }:
 {
@@ -27,15 +27,14 @@
   boot.loader.systemd-boot.editor = false;
   boot.loader.systemd-boot.enable = true;
 
-  # Quiet boot: suppress kernel + udev chatter so Plymouth owns the screen
-  # from initrd through to the display manager. `quiet` lowers the kernel
-  # printk level; `boot.consoleLogLevel = 3` below adds `loglevel=3`, which
-  # keeps errors+ visible on real failures, and the Plymouth module adds
-  # `splash`. `udev.log_level=3` silences udev's own info spam.
+  # Quiet boot: suppress kernel + udev chatter so it does not bleed onto
+  # bootvine's console between initrd and the display manager. `quiet`
+  # lowers the kernel printk level; `boot.consoleLogLevel = 3` below adds
+  # `loglevel=3`, which keeps errors+ visible on real failures.
+  # `udev.log_level=3` silences udev's own info spam.
   # `rd.systemd.show_status` and `rd.udev.log_level` cover the initrd side.
-  # `vt.global_cursor_default` hides the TTY cursor underneath the splash.
-  # `fbcon=nodefer` prevents the framebuffer console from briefly grabbing
-  # the screen before Plymouth.
+  # `vt.global_cursor_default` hides the TTY cursor. `fbcon=nodefer` binds
+  # the framebuffer console immediately so there is no mid-boot takeover.
   boot.kernelParams = [
     "quiet"
     "rd.systemd.show_status=auto"

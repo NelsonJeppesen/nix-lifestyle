@@ -22,7 +22,7 @@ See `nixos/AGENTS.md` and `home-manager/doc/AGENTS.md` for layer-specific rules.
 - Module body order: enable flags + package lists first, then large blobs (Lua, `extraConfig`) last
 - Imports order: builtins/pkgs → local `profiles/`/`machines/` → flake inputs via `specialArgs`
 - External deps: add as a flake input and pass through `specialArgs` (see `nixos/flake.nix` `mkSystem` for `agenix` + `disko`); do NOT introduce new `builtins.fetchGit`/`fetchTarball` calls
-- Package patches: prefer `pkgs.<name>.overrideAttrs` + `postPatch` + `substituteInPlace --replace-fail` (see `nixos/profiles/desktop.nix` plymouth polaroid)
+- Package patches: prefer `pkgs.<name>.overrideAttrs` + `postPatch` + `substituteInPlace --replace-fail` (see `home-manager/gnome/extensions_random-wallpaper.nix`)
 - EditorConfig: 2-space indent, UTF-8, LF, trim trailing whitespace, final newline (enforced by `home-manager/other.nix`)
 
 ## COMMENTS

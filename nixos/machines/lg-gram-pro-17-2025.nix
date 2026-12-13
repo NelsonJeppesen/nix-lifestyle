@@ -19,7 +19,7 @@
     ../profiles/lg_gram_common.nix
     ../profiles/networking.nix
     ../profiles/nix-ld.nix
-    ../profiles/plymouth.nix
+    ../profiles/bootvine.nix
     ../profiles/s3fs.nix
     ../profiles/storage-maintenance.nix
     ../profiles/scanner.nix
@@ -70,14 +70,6 @@
 
   boot.blacklistedKernelModules = [ "xe" ];
   boot.initrd.kernelModules = [ "i915" ];
-
-  # 2880x1800 panel: Plymouth's auto-detect picks 1x and renders the splash
-  # postage-stamp sized. 2x makes the logical canvas 1440x900, the splash
-  # frames' exact size, so it fills the screen with no script-side resize;
-  # see profiles/plymouth.nix for the geometry it must match.
-  boot.plymouth.extraConfig = ''
-    DeviceScale=2
-  '';
 
   # Disable Intel Wi-Fi power saving for link reliability. iwlmvm settings
   # apply only when that op-mode is loaded; kernels using iwlmld ignore them.

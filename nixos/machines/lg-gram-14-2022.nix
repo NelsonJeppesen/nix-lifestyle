@@ -16,7 +16,7 @@
     ../profiles/laptop_power.nix
     ../profiles/lg_gram_common.nix
     ../profiles/networking.nix
-    ../profiles/plymouth.nix
+    ../profiles/bootvine.nix
     ../profiles/s3fs.nix
     ../profiles/storage-maintenance.nix
     ../profiles/scanner.nix
