@@ -1,9 +1,9 @@
-# Compose the AI tool modules: Claude Code, Codex, Herdr, and the shared MCP catalogue.
+# Compose the AI tool modules: Claude Code, Codex, herdr-core (hc), and the shared MCP catalogue.
 { ... }: {
   imports = [
     ./claude-code.nix
     ./codex.nix
-    ./herdr-app.nix
+    ./herdr-core.nix
     ./mcp.nix
     ./packages.nix
   ];

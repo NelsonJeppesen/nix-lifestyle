@@ -1,11 +1,8 @@
-# Compose independent feature categories; shared user identity lives in other.nix.
+# Compose the desktop laptops: the shared categories plus GNOME and GUI apps.
 { ... }: {
   imports = [
+    ./common.nix
     ./gnome
-    ./cli
-    ./neovim
     ./gui
-    ./ai
-    ./other.nix
   ];
 }

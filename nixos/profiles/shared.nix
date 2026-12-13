@@ -1,7 +1,7 @@
 # shared.nix - Cross-host baseline (always imported via configuration.nix)
 #
 # Sets up: keyd Caps→layer remap, locale, zsh as default shell, nix flakes,
-# Wayland session env, neovim as system editor, weekly nh clean, disabled SSH serving,
+# Wayland session env, neovim as system editor, weekly nh clean, SSH serving off by default,
 # the `nelson` user with standard groups, and a minimal package set.
 {
   pkgs,
@@ -95,11 +95,12 @@
   # Weekly hard-link deduplication of identical store files.
   nix.optimise.automatic = lib.mkDefault true;
 
-  # These laptops do not accept incoming OpenSSH sessions. Outgoing SSH
-  # clients remain available for Git and other authenticated connections.
+  # Hosts do not accept incoming OpenSSH sessions unless a profile enables
+  # them (headless-server.nix). Outgoing SSH clients remain available for Git
+  # and other authenticated connections.
   services.openssh = {
-    enable = false;
-    openFirewall = false;
+    enable = lib.mkDefault false;
+    openFirewall = lib.mkDefault false;
   };
   users.users.nelson.isNormalUser = lib.mkDefault true;
 

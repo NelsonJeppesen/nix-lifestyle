@@ -5,6 +5,7 @@
     ./chrome.nix
     # ./firefox.nix
     ./flameshot.nix
+    ./herdr-app.nix
     ./kitty.nix
     ./slack.nix
     ./tailscale-systray.nix

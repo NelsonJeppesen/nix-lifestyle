@@ -1,11 +1,13 @@
 # AGENTS.md – home-manager/ (user layer)
 
-Flake-based. Single output: `homeConfigurations."nelson"` for `x86_64-linux`.
+Flake-based. Two outputs for `x86_64-linux`, both user `nelson`: `homeConfigurations."nelson"` (desktop laptops, `home.nix`) and `"nelson@headless"` (no-GUI host, `home-headless.nix`). home-manager, nh and `update` prefer `nelson@<hostname>` when it exists.
 
 ## STRUCTURE
-- `flake.nix` / `flake.lock` – inputs + single user output
-- `home.nix` – imports category modules and `other.nix`
-- `gnome/`, `cli/`, `neovim/`, `gui/`, `ai/` – feature modules, packages, and assets; each has `default.nix`
+- `flake.nix` / `flake.lock` – inputs + the two outputs (`mkHome`)
+- `common.nix` – categories shared by every host: `cli/`, `neovim/`, `ai/`, `other.nix`
+- `home.nix` – desktop: `common.nix` + `gnome/` + `gui/`
+- `home-headless.nix` – headless host: `common.nix` + `headless/`
+- `gnome/`, `cli/`, `neovim/`, `gui/`, `ai/`, `headless/` – feature modules, packages, and assets; each has `default.nix`. GUI-only modules belong in `gnome/` or `gui/`, never in a shared category
 - `other.nix` – identity, XDG directories, shared secrets, fonts, and EditorConfig
 - `<category>/dotfiles/` – static files symlinked into `$HOME`
 - `<category>/bin/` – packaged scripts

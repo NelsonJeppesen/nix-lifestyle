@@ -55,30 +55,42 @@
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs { inherit system; };
+
+      # One Home Manager configuration for user nelson from a top-level
+      # composition: home.nix (desktop laptops) or home-headless.nix.
+      mkHome =
+        composition:
+        home-manager.lib.homeManagerConfiguration {
+          inherit pkgs;
+
+          modules = [
+            composition # User modules
+            nvf.homeManagerModules.default # Neovim
+            agenix.homeManagerModules.default # Secrets
+            nix-index-database.homeModules.nix-index # Package index
+          ];
+
+          # Pass external sources explicitly; feature modules must not fetch
+          # independent copies during evaluation.
+          extraSpecialArgs = {
+            inherit
+              nvf
+              agenix
+              gitalias
+              nix-index-database
+              gnome-github-notifications-redux
+              ;
+          };
+        };
     in
     {
-      # Single user configuration for "nelson"
-      homeConfigurations."nelson" = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-
-        modules = [
-          ./home.nix # User modules
-          nvf.homeManagerModules.default # Neovim
-          agenix.homeManagerModules.default # Secrets
-          nix-index-database.homeModules.nix-index # Package index
-        ];
-
-        # Pass external sources explicitly; feature modules must not fetch
-        # independent copies during evaluation.
-        extraSpecialArgs = {
-          inherit
-            nvf
-            agenix
-            gitalias
-            nix-index-database
-            gnome-github-notifications-redux
-            ;
-        };
+      # `nelson@<hostname>` takes precedence over `nelson` in home-manager,
+      # nh and the update script, so each host selects its output by name.
+      homeConfigurations = {
+        # Desktop laptops (GNOME, GUI apps).
+        "nelson" = mkHome ./home.nix;
+        # Always-on, no-GUI host (nixos/machines/headless.nix).
+        "nelson@headless" = mkHome ./home-headless.nix;
       };
     };
 }

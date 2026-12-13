@@ -4,7 +4,7 @@ Personal NixOS + Home Manager monorepo. Both layers are flakes (separate, not un
 
 ## LAYOUT (only what's non-obvious)
 - `nixos/`        – system layer; flake at `nixos/flake.nix`; one `nixosConfigurations.<hostname>` output per file in `nixos/machines/`
-- `home-manager/` – user layer; flake at `home-manager/flake.nix`; single `homeConfigurations."nelson"` output
+- `home-manager/` – user layer; flake at `home-manager/flake.nix`; `homeConfigurations."nelson"` (desktop laptops) and `"nelson@headless"` (no-GUI host)
 - No top-level `flake.nix`; the two flakes are intentionally independent (each pins its own `nixpkgs`)
 - No `nixos/overlays/` directory; package overrides live inline in profiles via `overrideAttrs`
 

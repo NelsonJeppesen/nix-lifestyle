@@ -1,6 +1,7 @@
 # Nix Lifestyle
 
-A personal, reproducible NixOS + Home Manager setup for my LG Gram laptops.
+A personal, reproducible NixOS + Home Manager setup for my LG Gram laptops,
+plus `headless`, an always-on no-GUI LG Gram that runs Herdr + Claude Code over SSH.
 
 Goals:
 - Declarative & auditable (system + user config in one repo)
@@ -19,12 +20,13 @@ Goals:
 ├── nixos/             # System layer (flake)
 │   ├── flake.nix      # nixosConfigurations.<hostname> per machine in machines/
 │   ├── configuration.nix
-│   ├── machines/      # Per-host module (lg-gram-*)
+│   ├── machines/      # Per-host module (lg-gram-*, headless)
 │   └── profiles/      # Reusable bundles (gnome, intel, desktop, tailscale, ...)
 ├── home-manager/      # User layer (flake)
-│   ├── flake.nix      # homeConfigurations.nelson
-│   ├── home.nix
-│   ├── cli/, gui/, gnome/, neovim/, ai/ # Feature modules with default.nix imports
+│   ├── flake.nix      # homeConfigurations.nelson, "nelson@headless"
+│   ├── home.nix       # desktop: common.nix + gnome/ + gui/
+│   ├── home-headless.nix # headless: common.nix + headless/
+│   ├── cli/, gui/, gnome/, neovim/, ai/, headless/ # Feature modules with default.nix imports
 │   ├── <category>/dotfiles/ # Static files, including cli/dotfiles/update
 │   ├── <category>/bin/     # Packaged helpers
 │   └── doc/               # Tooling reference and user-layer guidance

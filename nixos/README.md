@@ -1,6 +1,8 @@
 # NixOS system layer
 
-The flake builds two laptop configurations. `configuration.nix` supplies the
+The flake builds three configurations: two desktop laptops
+(`lg-gram-pro-17-2025`, `lg-gram-14-2022`) and `headless`, an always-on LG Gram
+17 2022 with no GUI that serves SSH for remote Herdr + Claude Code work. `configuration.nix` supplies the
 cross-host baseline, machine modules choose hardware and profiles, and profiles
 contain one reusable concern. User applications and preferences live in the
 independent `home-manager/` flake. See the root README for daily use.
@@ -13,6 +15,7 @@ build/substitution work without activating the configuration or changing disks:
 ```sh
 nixos-rebuild dry-build --flake ./nixos#lg-gram-pro-17-2025
 nixos-rebuild dry-build --flake ./nixos#lg-gram-14-2022
+nixos-rebuild dry-build --flake ./nixos#headless
 ```
 
 To activate the installed host, use `sudo nixos-rebuild switch --flake /etc/nixos`.
@@ -65,7 +68,8 @@ sudo git clone git@github.com:NelsonJeppesen/secrets.git /mnt/etc/secrets
 
 Use an authenticated clone/restore method available in the installer; `sudo git`
 may require explicitly forwarded SSH authentication. Only encrypted `.age` files
-belong in that repository. Incoming OpenSSH and Tailscale SSH are disabled. The host keys below are local
+belong in that repository. Incoming OpenSSH and Tailscale SSH are disabled on the
+laptops; `headless` accepts key-only OpenSSH for nelson. The host keys below are local
 agenix decryption identities, not a requirement to run an SSH server. System
 agenix decrypts at activation from
 `/etc/secrets/encrypted/`; restore the SSH host private key authorized by those
@@ -110,7 +114,8 @@ passphrase, use `sudo systemd-cryptenroll --wipe-slot=tpm2 "$luks_device"`.
 
 ## Filesystem verification
 
-Both hosts schedule a monthly Btrfs scrub of `/`. The service starts only on AC
+Both laptops schedule a monthly Btrfs scrub of `/`; `headless` does not import
+that profile. The service starts only on AC
 power and inherits idle CPU/IO scheduling plus niceness 19 from the pinned NixOS
 module. A scrub reads allocated data and metadata to check checksums; it can
 repair only where a valid redundant copy exists and does not replace backups.

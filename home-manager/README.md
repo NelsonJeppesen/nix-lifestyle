@@ -23,8 +23,15 @@ activation=$(nix --extra-experimental-features 'nix-command flakes' build \
 ## Rebuild
 
 ```sh
-home-manager switch --flake ~/.config/home-manager#nelson
+home-manager switch --flake ~/.config/home-manager#nelson           # laptops
+home-manager switch --flake ~/.config/home-manager#nelson@headless  # headless host
 ```
+
+`nelson` composes `home.nix` (shared `common.nix` plus GNOME and GUI apps);
+`nelson@headless` composes `home-headless.nix` (`common.nix` plus `headless/`,
+which keeps herdr-core running from boot). home-manager, nh and `update` pick
+`nelson@<hostname>` when it exists, otherwise `nelson`. On `headless`, the first
+activation above uses `homeConfigurations."nelson@headless".activationPackage`.
 
 Before activation, restore the user's age decryption identity and the encrypted
 files under `/etc/secrets/encrypted/`. Do not place private keys in the checkout.

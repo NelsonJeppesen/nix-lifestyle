@@ -9,7 +9,8 @@
 #   -h, --help           Show this help.
 #
 # Use explicit directories to review worktrees; the current hostname selects
-# the NixOS output and nelson selects the Home Manager output. Dry runs never
+# the NixOS output, and the Home Manager output is nelson@<hostname> when the
+# home flake defines one, otherwise nelson. Dry runs never
 # refresh lock files; combine input updates with a regular switch instead.
 # System activation uses nixos-rebuild, which is covered by the sudo policy.
 # Firmware updates require the separate, interactive firmware-update command.
@@ -54,10 +55,18 @@ for flake in "$system_flake" "$home_flake"; do
   fi
 done
 
+# Same precedence as home-manager and nh: a host-specific output wins.
+resolve_home_config() {
+  nix eval --raw --no-write-lock-file --no-update-lock-file \
+    "$home_flake#homeConfigurations" \
+    --apply "cs: if cs ? \"nelson@$(uname -n)\" then \"nelson@$(uname -n)\" else \"nelson\""
+}
+
 if ((dry_run)); then
   # Evaluate the selected checkout directly, without sudo or activation.
   nixos-rebuild dry-build --no-write-lock-file --no-update-lock-file --flake "$system_flake"
-  nix build --dry-run --no-write-lock-file --no-update-lock-file "$home_flake#homeConfigurations.nelson.activationPackage"
+  home_config="$(resolve_home_config)"
+  nix build --dry-run --no-write-lock-file --no-update-lock-file "$home_flake#homeConfigurations.\"$home_config\".activationPackage"
   exit
 fi
 
@@ -105,6 +114,7 @@ fi
 
 printf '\nSwitching system layer (nixos-rebuild)...\n'
 sudo nixos-rebuild switch --flake "$system_flake"
-printf '\nSwitching user layer via nh...\n'
-nh home switch "$home_flake" -c nelson
+home_config="$(resolve_home_config)"
+printf '\nSwitching user layer %s via nh...\n' "$home_config"
+nh home switch "$home_flake" -c "$home_config"
 printf '\nDone.\n'

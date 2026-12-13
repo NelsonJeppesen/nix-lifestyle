@@ -106,8 +106,11 @@ Never store secrets, tokens, transient status, or large file contents.
 Herdr is the herdr-app desktop window (`Super-e`, or "Herdr" in the app grid).
 Its terminals run in herdr-core (`hc`), which keeps them and their agents alive
 when the window closes; reopening the window shows them again. Spaces hold task
-worktrees, tabs hold agents and shells. `ai/herdr-app.nix` installs the two
-programs and the agent skills; the window itself (keys, layouts, mods, the
+worktrees, tabs hold agents and shells. `ai/herdr-core.nix` installs `hc` and
+its skill on every host; `gui/herdr-app.nix` adds the window and its skill on
+the laptops. On `headless` there is no window: `headless/herdr-core-service.nix`
+keeps the core running from boot, and you reach it with `ssh headless` then
+`hc`, or from a laptop with `hc machine add headless`; the window itself (keys, layouts, mods, the
 handoff template) is plain files in `~/.config/herdr-app`, outside this repo.
 
 ### Commands
@@ -376,7 +379,7 @@ policy. A lock does not keep a long-running job awake through suspend.
 | Git | `cli/git.nix` |
 | GitHub dashboard | `cli/gh-dash.nix` |
 | MCP servers | `ai/mcp.nix` |
-| Herdr | `ai/herdr-app.nix` (programs, skills), `~/.config/herdr-app` (keys, layouts, mods) |
+| Herdr | `ai/herdr-core.nix` (hc), `gui/herdr-app.nix` (window), `headless/herdr-core-service.nix`, `~/.config/herdr-app` (keys, layouts, mods) |
 | Neovim | `neovim/nvf.nix`, `doc/neovim-cheatsheet.md` |
 | zoxide and shell helpers | `cli/zoxide.nix`, `cli/zsh.nix`, `cli/dotfiles/zsh-named-dirs.zsh` |
 | bat | `cli/bat.nix` |

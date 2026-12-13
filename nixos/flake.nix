@@ -61,6 +61,7 @@
       nixosConfigurations = {
         lg-gram-14-2022 = mkSystem "lg-gram-14-2022";
         lg-gram-pro-17-2025 = mkSystem "lg-gram-pro-17-2025";
+        headless = mkSystem "headless";
       };
 
       # `nix flake check` builds every host; `nix fmt` runs RFC-style nixfmt.
