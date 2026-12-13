@@ -1,8 +1,8 @@
 # NixOS system layer
 
 The flake builds three configurations: two desktop laptops
-(`lg-gram-pro-17-2025`, `lg-gram-14-2022`) and `headless`, an always-on LG Gram
-17 2022 with no GUI that serves SSH for remote Herdr + Claude Code work. `configuration.nix` supplies the
+(`lg-gram-pro-17-2025`, `lg-gram-14-2022`) and `headless`, an always-on One-Netbook
+OneMix 4 with no GUI that serves SSH for remote Herdr + Claude Code work. `configuration.nix` supplies the
 cross-host baseline, machine modules choose hardware and profiles, and profiles
 contain one reusable concern. User applications and preferences live in the
 independent `home-manager/` flake. See the root README for daily use.

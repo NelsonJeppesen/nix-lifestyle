@@ -8,12 +8,39 @@
 # - OpenSSH accepts only public keys for nelson; root login is refused.
 # - Lingers nelson's systemd user manager so user services (herdr-core) start
 #   at boot and survive logout.
+# - Recovers unattended: a hardware watchdog reboots a hung kernel, systemd-oomd
+#   kills a runaway user process (e.g. an agent's build) before the whole
+#   host thrashes, and the journal is capped.
+# - TCP uses BBR with fq pacing, which holds throughput and latency better than
+#   CUBIC on a lossy Wi-Fi uplink.
 #
 # Desktop daemons the laptop profiles enable (keyd, fwupd, upower) are forced
 # off because nothing here uses them.
 { lib, pkgs, ... }:
 {
   systemd.defaultUnit = "multi-user.target";
+
+  # The kernel must ping /dev/watchdog every RuntimeWatchdogSec or the
+  # hardware resets the machine; RebootWatchdogSec bounds a stuck reboot.
+  systemd.settings.Manager = {
+    RuntimeWatchdogSec = "30s";
+    RebootWatchdogSec = "2min";
+  };
+
+  # Act on user slices too, so one memory-hungry agent session is killed
+  # instead of the SSH session or herdr-core.
+  systemd.oomd.enableUserSlices = true;
+
+  services.journald.settings.Journal.SystemMaxUse = "1G";
+
+  # Log NVMe health (wear, media errors, temperature) to the journal.
+  services.smartd.enable = true;
+
+  boot.kernelModules = [ "tcp_bbr" ];
+  boot.kernel.sysctl = {
+    "net.core.default_qdisc" = "fq";
+    "net.ipv4.tcp_congestion_control" = "bbr";
+  };
 
   services = {
     fwupd.enable = lib.mkForce false;
