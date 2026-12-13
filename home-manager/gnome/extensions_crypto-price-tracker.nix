@@ -26,14 +26,6 @@
         coins = builtins.toJSON {
           coins = [
             (mkCoin {
-              symbol = "BTC/USD";
-              coingecko_id = "bitcoin";
-            })
-            (mkCoin {
-              symbol = "ETH/BTC";
-              coingecko_id = "ethereum";
-            })
-            (mkCoin {
               symbol = "ETH/USD";
               coingecko_id = "ethereum";
             })
@@ -44,7 +36,19 @@
 
   programs.gnome-shell.extensions = [
     {
-      package = pkgs.gnomeExtensions.crypto-price-tracker;
+      # nixpkgs packages crypto-price-tracker v51, which sets
+      # St.BoxLayout:vertical; GNOME Shell 51 removed that property, so
+      # enable() throws and the extension stays in ERROR. Drop this patch once
+      # upstream builds its box layouts with `orientation`.
+      package = pkgs.gnomeExtensions.crypto-price-tracker.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace extension.js models/addCoinMenuItem.js models/addCoinSourceBoxLayout.js \
+            --replace-fail "vertical: true," "orientation: Clutter.Orientation.VERTICAL,"
+          substituteInPlace models/addCoinMenuItem.js \
+            --replace-fail "import St from 'gi://St';" "import St from 'gi://St';
+          import Clutter from 'gi://Clutter';"
+        '';
+      });
     }
   ];
 }
