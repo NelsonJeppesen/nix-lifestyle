@@ -171,6 +171,14 @@ in
         # Explicit prompt modules.
         format = "$username$hostname$aws$nix_shell$cmd_duration$fill$kubernetes$line_break$directory$git_branch$git_status$character";
 
+        # Always show the host, not only over SSH: Herdr terminals on the
+        # laptops and the headless box look alike, and local shells there
+        # carry no SSH variables.
+        hostname = {
+          ssh_only = false;
+          format = "[$hostname]($style) ";
+        };
+
         # Directory display: show up to 9 levels, highlight repo root
         directory = {
           truncation_length = 9;
