@@ -100,27 +100,27 @@ let
       # put a font back in the rotation.
       fonts=(
         # "Adwaita Mono"
-        # "Cascadia Mono"
-        # "CommitMono"
-        # "Fira Code"
-        # "Hack"
-        # "IBM Plex Mono"
+        "Cascadia Mono"
+        "CommitMono"
+        "Fira Code"
+        "Hack"
+        "IBM Plex Mono"
         # "Intel One Mono"
-        # "Inconsolata"
-        # "Iosevka"
-        # "JetBrains Mono"
-        # "Maple Mono"
-        # "Monaspace Neon"
+        "Inconsolata"
+        "Iosevka"
+        "JetBrains Mono"
+        "Maple Mono"
+        "Monaspace Neon"
         # "Rec Mono Linear"
-        # "Source Code Pro"
-        # "Victor Mono"
+        "Source Code Pro"
+        "Victor Mono"
         # "Anonymous Pro"
         # "Atkinson Monolegible"
         # "B612 Mono"
         # "Comic Mono"
         # "Departure Mono"
-        # "Fantasque Sans Mono"
-        # "Geist Mono"
+        "Fantasque Sans Mono"
+        "Geist Mono"
         # "Hermit"
         # "iA Writer Mono V"
         # "JuliaMono"
@@ -128,7 +128,7 @@ let
         # "Meslo LG M"
         # "Monoid"
         # "Office Code Pro"
-        # "Roboto Mono"
+        "Roboto Mono"
       )
 
       state_dir="''${XDG_STATE_HOME:-$HOME/.local/state}"
@@ -218,31 +218,32 @@ in
     kitty-theme-test # Interactively preview Kitty themes without changing managed config
     kitty-font-test # Cycle through programming fonts using Kitty remote control
 
-    # Optional font catalogue. Enable a package and its matching helper entry
-    # together. Lilex is the configured face; installing extra fonts can add
-    # source builds and store space. Symbols come from gui/packages.nix.
+    # Font catalogue. Enable a package and its matching helper entry together;
+    # the herdr-app font-test mod offers the same enabled families. Lilex is the
+    # configured face; Iosevka and Monaspace add about 1.3 GiB of store space.
+    # Symbols come from gui/packages.nix.
     # pkgs.adwaita-fonts
-    # pkgs.cascadia-code
-    # pkgs.commit-mono
-    # pkgs.fira-code
-    # pkgs.hack-font
-    # pkgs.ibm-plex.mono
+    pkgs.cascadia-code
+    pkgs.commit-mono
+    pkgs.fira-code
+    pkgs.hack-font
+    pkgs.ibm-plex.mono
     # pkgs.intel-one-mono
-    # pkgs.inconsolata
-    # pkgs.iosevka
-    # pkgs.jetbrains-mono
-    # pkgs.maple-mono.truetype
-    # pkgs.monaspace
+    pkgs.inconsolata
+    pkgs.iosevka
+    pkgs.jetbrains-mono
+    pkgs.maple-mono.truetype
+    pkgs.monaspace
     # pkgs.recursive
-    # pkgs.source-code-pro
-    # pkgs.victor-mono
+    pkgs.source-code-pro
+    pkgs.victor-mono
     # pkgs.anonymousPro
     # pkgs.atkinson-monolegible
     # pkgs.b612
     # pkgs.comic-mono
     # pkgs.departure-mono
-    # pkgs.fantasque-sans-mono
-    # pkgs.geist-font
+    pkgs.fantasque-sans-mono
+    pkgs.geist-font
     # pkgs.hermit
     # pkgs.ia-writer-mono
     # pkgs.julia-mono
@@ -250,7 +251,7 @@ in
     # pkgs.meslo-lg
     # pkgs.monoid
     # pkgs.office-code-pro
-    # pkgs.roboto-mono
+    pkgs.roboto-mono
   ];
 
   home = {
