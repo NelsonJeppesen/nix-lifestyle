@@ -1,7 +1,6 @@
-# Compose the nvf editor configuration and supporting user packages.
+# Compose the nvf editor configuration.
 { ... }: {
   imports = [
     ./nvf.nix
-    ./packages.nix
   ];
 }

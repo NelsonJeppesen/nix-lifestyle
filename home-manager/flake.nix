@@ -65,7 +65,7 @@
 
           modules = [
             composition # User modules
-            nvf.homeManagerModules.default # Neovim
+            nvf.homeModules.default # Neovim
             agenix.homeManagerModules.default # Secrets
             nix-index-database.homeModules.nix-index # Package index
           ];
@@ -74,7 +74,6 @@
           # independent copies during evaluation.
           extraSpecialArgs = {
             inherit
-              nvf
               agenix
               gitalias
               nix-index-database

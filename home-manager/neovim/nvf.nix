@@ -1,10 +1,5 @@
-# Configure the nvf editor, language tools, navigation, and plugin workarounds.
-{
-  lib,
-  pkgs,
-  nvf,
-  ...
-}:
+# Configure the nvf editor, language tools, navigation, and UI plugins.
+{ lib, ... }:
 {
   programs.nvf = {
     enable = true;
@@ -26,35 +21,14 @@
         lsp = {
           enable = true; # language modules hook into this
           formatOnSave = true;
-          lightbulb.enable = true; # code action indicator in the gutter
           trouble.enable = true; # diagnostics list
-          otter-nvim.enable = true; # LSP inside embedded code blocks
-          nvim-docs-view.enable = true; # docs side panel
           presets.harper.enable = true; # prose checker
           # lspsaga and lspkind are disabled.
         };
 
-        # Work around the inverted buffer override in nvf's Conform callbacks
-        # (nvf ab3159a, modules/plugins/formatter/conform-nvim/conform-nvim.nix).
-        # Remove when upstream interprets false as disabled in both save phases.
-        # One synchronous pass keeps the on-disk file equal to the saved buffer.
-        formatter.conform-nvim.setupOpts = {
-          format_on_save = lib.generators.mkLuaInline ''
-            function(bufnr)
-              local enabled = vim.b[bufnr].nvf_format_save
-              if enabled == nil then enabled = vim.g.nvf_format_save end
-              if enabled then
-                return { lsp_format = "fallback", timeout_ms = 500 }
-              end
-            end
-          '';
-          format_after_save = null;
-        };
-
-        debugger.nvim-dap = {
-          enable = true;
-          ui.enable = true;
-        };
+        # Format once, synchronously, before writing so the file on disk matches
+        # the saved buffer; nvf's default also reformats asynchronously after save.
+        formatter.conform-nvim.setupOpts.format_after_save = null;
 
         #  Languages  Treesitter, formatting and extra linting are on for every language enabled below.
         languages = {
@@ -83,7 +57,6 @@
           fidget-nvim.enable = true; # LSP progress
           highlight-undo.enable = true; # flash undone text
           indent-blankline.enable = true; # indent guides
-          nvim-cursorline.enable = true;
           nvim-scrollbar.enable = true;
           # nvim-web-devicons.enable = true;
         };
@@ -114,15 +87,11 @@
         tabline.nvimBufferline.enable = true;
         telescope.enable = true;
         projects.project-nvim.enable = true;
-        minimap.minimap-vim.enable = true;
         dashboard.alpha.enable = true;
         notify.nvim-notify.enable = true;
         notes.todo-comments.enable = true;
 
-        binds = {
-          whichKey.enable = true;
-          cheatsheet.enable = true;
-        };
+        binds.whichKey.enable = true; # press <leader> and wait for the key list
 
         terminal.toggleterm = {
           enable = true;
@@ -133,7 +102,6 @@
           borders.enable = true;
           colorizer.enable = true; # renders colour codes
           fastaction.enable = true; # quick code action picker
-          illuminate.enable = true; # highlight other uses of the word
           noice.enable = true; # command line and message UI
           smartcolumn = {
             enable = true;
@@ -161,43 +129,15 @@
         utility = {
           diffview-nvim.enable = true;
           grug-far-nvim.enable = true; # project-wide search and replace
-          icon-picker.enable = true;
-          leetcode-nvim.enable = true;
-          multicursors.enable = true;
-          nvim-biscuits.enable = true; # context on closing brackets
           smart-splits.enable = true; # window and pane movement
           surround.enable = true;
           undotree.enable = true;
-          images.img-clip.enable = true; # paste images from the clipboard
           motion = {
-            hop.enable = true;
             leap.enable = true;
             # precognition stays off: its virtual-line motion hints redraw on
             # every cursor move, which stutters mini.animate's scrolling.
           };
         };
-
-        # avante is off while its Rust library (avante-nvim-lib) fails to build
-        # at nixos-unstable f4a03c0: nixpkgs' cargoSetupHook exports
-        # AWS_LC_SYS_USE_SYSTEM=1 (NixOS/nixpkgs#537108) and nvf's avante build
-        # doesn't list aws-lc. Uncomment the three avante settings below once
-        # it builds.
-        assistant = {
-          # avante-nvim.enable = true;
-          # Copilot itself is off; this only takes effect once it is enabled.
-          copilot.cmp.enable = true;
-        };
-        # avante's commands require mega.cmdparse, which nvf's avante build does not ship.
-        # luaPackages = [ "mega-cmdparse" ];
-        # Work around nvf placing Avante native libraries in build/ while Avante
-        # loads them from lua/. Remove when the pinned package installs both correctly.
-        # pluginOverrides.avante-nvim =
-        #   nvf.packages.${pkgs.stdenv.hostPlatform.system}.avante-nvim.overrideAttrs
-        #     (old: {
-        #       postInstall = old.postInstall + ''
-        #         cp -P $out/build/* $out/lua/
-        #       '';
-        #     });
 
         # Mini modules
         mini = {
