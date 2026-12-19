@@ -3,6 +3,7 @@
   home.packages = [
     # pkgs.mindustry
     pkgs.nerd-fonts.symbols-only # Terminal icons
+    pkgs.fira-code # Terminal and UI font (herdr-app)
     pkgs._1password-gui # Password manager
     #pkgs.libreoffice
     # pkgs.onlyoffice-desktopeditors # Office suite (Microsoft-compatible)
