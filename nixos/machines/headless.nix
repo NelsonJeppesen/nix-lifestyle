@@ -33,13 +33,16 @@
   # initrd puts bootvine (and a LUKS passphrase prompt) on the real KMS driver.
   boot.initrd.kernelModules = [ "i915" ];
 
-  # No desktop profile enables NetworkManager here; Wi-Fi joins via nmcli.
+  # Network: wired only. A USB 1 GbE adapter (Realtek r8152) carries all
+  # traffic, LAN and Tailscale; NetworkManager brings it up with DHCP
+  # ("Wired connection 1"). The interface name follows the USB port
+  # (enp0s13f0u1 today), so moving the adapter renames it; NetworkManager's
+  # automatic wired profile follows it either way.
   networking.networkmanager.enable = true;
 
-  # Only SSH (22/tcp) and mDNS (5353/udp) are open on the LAN, so the host is
-  # safe on any Wi-Fi it joins. Everything else is reachable over the trusted
-  # tailscale0 interface. The shared networking profile's KDE/Spotify Connect
-  # ranges are cleared.
+  # Only SSH (22/tcp) and mDNS (5353/udp) are open on the LAN. Everything else
+  # is reachable over the trusted tailscale0 interface. The shared networking
+  # profile's KDE/Spotify Connect ranges are cleared.
   networking.firewall = {
     allowedTCPPorts = [ 22 ];
     allowedUDPPorts = [ 5353 ];
@@ -52,7 +55,7 @@
   # headless.local), which macOS, iOS, Windows, Android and Linux resolve
   # without router config. Over the tailnet use MagicDNS (`headless`).
   # NetworkManager's per-connection default defers to resolved; pin it on so a
-  # new Wi-Fi profile cannot turn it off. LLMNR (5355) is the Windows-only
+  # new connection profile cannot turn it off. LLMNR (5355) is the Windows-only
   # legacy equivalent and stays off.
   services.resolved.settings.Resolve = {
     MulticastDNS = "yes";
@@ -60,61 +63,41 @@
   };
   networking.networkmanager.connectionConfig."connection.mdns" = 2;
 
-  # The host sits in the overlap of two APs on the same SSID. NetworkManager's
-  # default wpa_supplicant backend ping-pongs between the BSSIDs every few
-  # minutes; iwd roams more conservatively by default.
-  #
-  # Periodic scanning stays on: `Scan.DisablePeriodicScan = true` also stops
-  # iwd from discovering any SSID while disconnected. Radio power-save is
-  # handled by the iwlwifi modprobe options below, not by iwd.
-  #
-  # Band: the 2.4 GHz BSS (ch 6) measured 8.6 ms avg / 38 ms max to the
-  # gateway; the 5 GHz BSS (ch 100, 160 MHz) 6 ms / 11 ms. iwd ranks by
-  # estimated rate, but a quick autoconnect can miss the passive-scan DFS
-  # channel and then never leaves a strong 2.4 GHz link (RoamThreshold -70).
-  # Halving the 2.4 GHz rank makes 5 GHz win whenever both are seen, while
-  # 2.4 GHz stays usable as a fallback.
-  networking.networkmanager.wifi.backend = "iwd";
-  networking.wireless.iwd.settings = {
-    General.EnableNetworkConfiguration = false;
-    Rank.BandModifier2_4GHz = 0.5;
-  };
-
-  # Bluetooth is unused on a headless host. Keeping the radio off removes
-  # 2.4 GHz airtime sharing (iwlwifi BT coexistence) and an attack surface.
+  # Radios off: the Wi-Fi (AX201, iwlwifi) and Bluetooth drivers never load,
+  # so neither radio can be turned back on from userspace. This also saves
+  # their idle power and removes their attack surface. To bring Wi-Fi back
+  # (e.g. the adapter fails), drop the iwl* entries and rebuild from the
+  # local console.
   boot.blacklistedKernelModules = [
+    "iwlwifi"
+    "iwlmvm"
     "btusb"
     "bluetooth"
   ];
 
-  # CPU: intel_pstate (HWP) with the powersave governor already idles at
-  # 400 MHz and turbos to 4.0 GHz on demand. EPP `balance_power` (the kernel
-  # default on AC is `balance_performance`) keeps short bursts (an SSH
-  # keystroke, an agent polling) at low clocks and ramps to full turbo only
-  # for sustained load such as nix builds. Turbo stays on. Firmware power
-  # limits (PL1 9 W via MMIO, PL2 20 W) are left as shipped: the 7 W chip
-  # and small fan are sized for them.
+  # CPU: intel_pstate (HWP) with the powersave governor idles at 400 MHz and
+  # turbos to 4.0 GHz on demand. EPP `balance_performance` (the kernel's AC
+  # default) ramps to full turbo quickly for agent and build bursts; idle
+  # power is set by C-states, not EPP, so it stays low. Turbo stays on.
+  # Firmware power limits (PL1 9 W via MMIO, PL2 20 W) are left as shipped:
+  # the 7 W chip and small fan are sized for them.
   powerManagement.cpuFreqGovernor = "powersave";
   systemd.tmpfiles.rules = [
-    "w /sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference - - - - balance_power"
+    "w /sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference - - - - balance_performance"
   ];
 
-  # Keep the iwlwifi radio (AX201) out of power-save regardless of userspace.
-  #
-  # `cfg80211 ieee80211_regdom=US` pins the regulatory domain at module load.
-  # Workaround: without it the kernel relies on beacon country IEs, and the
-  # local APs broadcast a `US 4` triplet (6 GHz UNII-5 LPI, operating class
-  # 137) that cfg80211 fails to parse:
-  #
-  #   cfg80211: failed to find band with country string 'us 4' and oper class 137
-  #
-  # cfg80211 then drops those BSS entries, so iwd's scan results come back
-  # empty (2.4/5 GHz included). Remove the pin once that log line no longer
-  # appears with it unset.
-  hardware.wirelessRegulatoryDatabase = true;
-  boot.extraModprobeConfig = ''
-    options cfg80211 ieee80211_regdom=US
-    options iwlwifi power_save=0 uapsd_disable=1 bt_coex_active=0
-    options iwlmvm power_scheme=1
-  '';
+  # Idle power: let PCIe links (NVMe, iGPU, USB controller) use their deepest
+  # ASPM states. If the firmware forbids ASPM, the kernel ignores this.
+  boot.kernelParams = [ "pcie_aspm.policy=powersupersave" ];
+
+  # Memory: 16 GB RAM; agents and builds push 3-4 GB into swap. zram
+  # compresses about 3.5:1 here, so a zram device the size of RAM costs
+  # little, and swapping to it is cheaper than dropping page cache.
+  # swappiness 180 and page-cluster 0 are the kernel's suggested values for
+  # zram-only swap (Documentation/admin-guide/sysctl/vm.rst).
+  zramSwap.memoryPercent = 100;
+  boot.kernel.sysctl = {
+    "vm.swappiness" = 180;
+    "vm.page-cluster" = 0;
+  };
 }
