@@ -10,7 +10,7 @@
 # Battery: neither the EC nor the firmware exposes a charge threshold
 # (no charge_control_end_threshold), so TLP is not used and the pack sits at
 # 100 % on AC. Check it for swelling from time to time.
-{ lib, ... }:
+{ lib, pkgs, ... }:
 {
   # Compatibility defaults for stateful services; do not bump during upgrades.
   system.stateVersion = "26.05";
@@ -63,17 +63,31 @@
   };
   networking.networkmanager.connectionConfig."connection.mdns" = 2;
 
-  # Radios off: the Wi-Fi (AX201, iwlwifi) and Bluetooth drivers never load,
-  # so neither radio can be turned back on from userspace. This also saves
-  # their idle power and removes their attack surface. To bring Wi-Fi back
-  # (e.g. the adapter fails), drop the iwl* entries and rebuild from the
-  # local console.
+  # Radios off. Bluetooth's drivers never load. The Wi-Fi card (AX201) keeps
+  # its driver so it can sit in its low-power state (with no driver, nothing
+  # powers it down), but its radio is soft-blocked at boot and NetworkManager
+  # leaves it alone, so it never scans or joins. wpa_supplicant (NM's Wi-Fi
+  # helper) is masked. To use Wi-Fi again: drop the `wifi-off` service, the
+  # unmanaged entry and the mask, then rebuild.
   boot.blacklistedKernelModules = [
-    "iwlwifi"
-    "iwlmvm"
     "btusb"
     "bluetooth"
   ];
+  networking.networkmanager.unmanaged = [ "type:wifi" ];
+  systemd.services.wpa_supplicant.enable = false;
+  systemd.services.wifi-off = {
+    description = "Soft-block the Wi-Fi radio";
+    wantedBy = [ "multi-user.target" ];
+    after = [
+      "systemd-rfkill.service"
+      "NetworkManager.service"
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${pkgs.util-linux}/bin/rfkill block wlan";
+    };
+  };
 
   # CPU: intel_pstate (HWP) with the powersave governor idles at 400 MHz and
   # turbos to 4.0 GHz on demand. EPP `balance_performance` (the kernel's AC
