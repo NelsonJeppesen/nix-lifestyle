@@ -172,11 +172,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798387651,
-        "narHash": "sha256-pX990IxOHgAoSdSoQBmvnmX+eiaVS3WQ0UsfciitMF0=",
+        "lastModified": 1798392053,
+        "narHash": "sha256-ymuXf17TIk0b+JUAj6qxiD42R4ledBO60tS54ZoxWz8=",
         "owner": "NotAShelf",
         "repo": "nvf",
-        "rev": "469f8b3716c55ed4c2caccba758ccca8934a7f93",
+        "rev": "9eaf345dcd2cea0cdc7d56112d145e84427e7ac6",
         "type": "github"
       },
       "original": {
