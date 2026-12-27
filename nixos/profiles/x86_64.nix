@@ -23,7 +23,10 @@
     };
   };
 
-  hardware.enableAllFirmware = true;
+  # linux-firmware and SOF cover the Intel Wi-Fi, Bluetooth, GPU and audio on
+  # every host. enableAllFirmware would add only Broadcom, Xbox dongle and
+  # Apple FaceTime camera blobs, whose unrar/unar build chain is often broken.
+  hardware.enableRedistributableFirmware = true;
   services.fstrim.enable = lib.mkDefault true;
 
   virtualisation.podman = {
