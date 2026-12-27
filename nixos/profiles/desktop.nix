@@ -14,6 +14,25 @@
   };
   programs.solaar.enable = true;
 
+  # Bug workaround: hid-parser 0.1.0 (a Solaar dependency) caps flit_core below
+  # 4, but nixpkgs ships flit-core 4, so its wheel build fails and takes Solaar
+  # and the udev rules with it. Same patch as upstream; remove once the locked
+  # nixpkgs contains https://github.com/NixOS/nixpkgs/pull/607160.
+  nixpkgs.overlays = [
+    (_final: prev: {
+      pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+        (_pyfinal: pyprev: {
+          hid-parser = pyprev.hid-parser.overridePythonAttrs {
+            postPatch = ''
+              substituteInPlace pyproject.toml \
+                --replace-fail "'flit_core >=3.2,<4'" "'flit_core'"
+            '';
+          };
+        })
+      ];
+    })
+  ];
+
   hardware.bluetooth.enable = true;
   services.pulseaudio.enable = false;
   programs.evolution.enable = false;
