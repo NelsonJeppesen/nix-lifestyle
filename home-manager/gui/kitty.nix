@@ -230,7 +230,11 @@ in
     pkgs.ibm-plex.mono
     # pkgs.intel-one-mono
     pkgs.inconsolata
-    pkgs.iosevka
+    # Bug workaround: the source-built pkgs.iosevka 34.9.2 fails under current
+    # npm (unknown flag --targets). The prebuilt release has the same family.
+    # Return to pkgs.iosevka once the locked nixpkgs contains
+    # https://github.com/NixOS/nixpkgs/pull/607305.
+    pkgs.iosevka-bin
     pkgs.jetbrains-mono
     pkgs.maple-mono.truetype
     pkgs.monaspace
