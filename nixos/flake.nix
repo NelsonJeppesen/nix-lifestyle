@@ -60,6 +60,7 @@
     {
       nixosConfigurations = {
         lg-gram-14-2022 = mkSystem "lg-gram-14-2022";
+        lg-gram-17-2022 = mkSystem "lg-gram-17-2022";
         lg-gram-pro-17-2025 = mkSystem "lg-gram-pro-17-2025";
         headless = mkSystem "headless";
       };

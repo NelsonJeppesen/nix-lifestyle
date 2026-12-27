@@ -1,8 +1,8 @@
 # NixOS system layer
 
-The flake builds three configurations: two desktop laptops
-(`lg-gram-pro-17-2025`, `lg-gram-14-2022`) and `headless`, an always-on One-Netbook
-OneMix 4 with no GUI that serves SSH for remote Herdr + Claude Code work. `configuration.nix` supplies the
+The flake builds four configurations: three desktop laptops
+(`lg-gram-pro-17-2025`, `lg-gram-17-2022`, `lg-gram-14-2022`) and `headless`, an
+always-on One-Netbook OneMix 4 with no GUI that serves SSH for remote Herdr + Claude Code work. `configuration.nix` supplies the
 cross-host baseline, machine modules choose hardware and profiles, and profiles
 contain one reusable concern. User applications and preferences live in the
 independent `home-manager/` flake. See the root README for daily use.
@@ -14,12 +14,13 @@ build/substitution work without activating the configuration or changing disks:
 
 ```sh
 nixos-rebuild dry-build --flake ./nixos#lg-gram-pro-17-2025
+nixos-rebuild dry-build --flake ./nixos#lg-gram-17-2022
 nixos-rebuild dry-build --flake ./nixos#lg-gram-14-2022
 nixos-rebuild dry-build --flake ./nixos#headless
 ```
 
 To activate the installed host, use `sudo nixos-rebuild switch --flake /etc/nixos`.
-Do not activate the other host's configuration on this machine. Passwordless
+Do not activate another host's configuration on this machine. Passwordless
 `nix` and `nixos-rebuild` privileges are root-equivalent; their command allowlist
 does not isolate an agent or an untrusted flake from the system.
 
@@ -38,8 +39,8 @@ nix eval --raw "./nixos#nixosConfigurations.${install_host}.config.disko.devices
 ```
 
 Match the evaluated device to the intended physical disk before proceeding.
-The 2025 machine uses a verified by-id path. The 2022 machine's numeric device
-name requires verification on that machine and replacement with its by-id path
+The 2025 machine uses a verified by-id path. The 2022 machines' numeric device
+names require verification on each machine and replacement with its by-id path
 before installation. NVMe enumeration order is not a stable disk identity.
 When replacing hardware, update the machine's device identity first. Do not run
 these steps against a mounted installation you intend to preserve.
@@ -114,7 +115,7 @@ passphrase, use `sudo systemd-cryptenroll --wipe-slot=tpm2 "$luks_device"`.
 
 ## Filesystem verification
 
-Both laptops schedule a monthly Btrfs scrub of `/`; `headless` does not import
+All laptops schedule a monthly Btrfs scrub of `/`; `headless` does not import
 that profile. The service starts only on AC
 power and inherits idle CPU/IO scheduling plus niceness 19 from the pinned NixOS
 module. A scrub reads allocated data and metadata to check checksums; it can
