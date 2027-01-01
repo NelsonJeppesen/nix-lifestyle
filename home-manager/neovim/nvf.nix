@@ -14,7 +14,6 @@
 
         spellcheck = {
           enable = true;
-          programmingWordlist.enable = true; # camelCase-aware word list
         };
 
         #  LSP
